@@ -27,6 +27,7 @@ construire() { # en root, sur Debian
 	apt-get install -y -qq live-build curl ca-certificates imagemagick fonts-dejavu-core dpkg-dev >/dev/null
 	sh scripts/recuperer-applis.sh
 	sh scripts/construire-debs.sh
+	sh scripts/creer-lanceurs-lab.sh
 	sh scripts/generer-visuels.sh
 	lb clean
 	lb config

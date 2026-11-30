@@ -5,4 +5,4 @@ Comment=Écrire et tester des cours au format .tdc
 Exec=tdc-studio
 Icon=tdc-studio
 Terminal=false
-Categories=Education;Development;
+Categories=Education;

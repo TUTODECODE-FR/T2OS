@@ -12,6 +12,6 @@
     "OverridePostUpdatePage": "",
     "FirefoxHome": { "SponsoredTopSites": false, "SponsoredPocket": false, "Pocket": false, "Locked": false },
     "UserMessaging": { "ExtensionRecommendations": false, "FeatureRecommendations": false, "SkipOnboarding": true, "MoreFromMozilla": false, "Locked": false },
-    "Homepage": { "URL": "https://tutodecode.org", "StartPage": "homepage" }
+    "Homepage": { "URL": "file:///usr/share/doc/t2os/index.html", "StartPage": "homepage" }
   }
 }

@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Fenêtre « À propos de T2OS » (menu TUTODECODE). Aucune connexion réseau."""
+import subprocess
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk  # noqa: E402
+
+
+def lire_os_release():
+    infos = {}
+    try:
+        with open("/etc/os-release", encoding="utf-8") as f:
+            for ligne in f:
+                if "=" in ligne:
+                    cle, val = ligne.rstrip("\n").split("=", 1)
+                    infos[cle] = val.strip('"')
+    except OSError:
+        pass
+    return infos
+
+
+def version_paquet(nom):
+    try:
+        return subprocess.run(["dpkg-query", "-W", "-f=${Version}", nom],
+                              capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return "non installé"
+
+
+infos = lire_os_release()
+fenetre = Gtk.AboutDialog()
+fenetre.set_program_name("T2OS")
+fenetre.set_version(infos.get("VERSION", ""))
+fenetre.set_logo_icon_name("t2os")
+fenetre.set_icon_name("t2os")
+fenetre.set_comments(
+    "Environnement de lab pour apprendre les réseaux, Linux et la cybersécurité, hors ligne.\n"
+    f"Base Debian {infos.get('VERSION_ID', '')} · noyau {subprocess.getoutput('uname -r')}\n\n"
+    f"T2DECODE {version_paquet('t2decode')} · TDC Studio {version_paquet('tdc-studio')} · "
+    f"T2C Phantom {version_paquet('t2c-phantom')} · t2os-diag {version_paquet('t2os-diag')}"
+)
+fenetre.set_website("file:///usr/share/doc/t2os/index.html")
+fenetre.set_website_label("Documentation hors ligne")
+fenetre.set_copyright("Association TUTODECODE")
+fenetre.set_license_type(Gtk.License.CUSTOM)
+fenetre.set_license("Chaque logiciel inclus garde sa licence (voir /usr/share/doc/*/copyright).\n"
+                    "Le nom et le logo T2OS / TUTODECODE sont réservés à l'association.")
+fenetre.connect("response", lambda *_: Gtk.main_quit())
+fenetre.show()
+Gtk.main()

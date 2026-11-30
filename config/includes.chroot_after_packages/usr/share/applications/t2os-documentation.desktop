@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Documentation T2OS
+Comment=Guide hors ligne : outils du lab, diagnostic, installation
+Exec=firefox-esr file:///usr/share/doc/t2os/index.html
+Icon=help-browser
+Terminal=false
+Categories=Documentation;

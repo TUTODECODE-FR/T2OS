@@ -35,3 +35,4 @@ chroot.files
 /config/hooks/normal/*
 !/config/hooks/normal/*t2os*
 /config/packages.chroot/
+/config/includes.chroot_after_packages/usr/share/applications/t2os-lab-*.desktop

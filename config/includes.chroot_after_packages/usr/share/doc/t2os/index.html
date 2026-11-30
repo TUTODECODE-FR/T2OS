@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation T2OS</title>
+<style>
+  :root { --nuit: #14181F; --carte: #1C222C; --creme: #F4ECDF; --gris: #9AA3AE; --ambre: #E5A54B; --ligne: #2A313C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--nuit); color: var(--creme); font: 16px/1.6 "Inter", "DejaVu Sans", sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 40px 20px 80px; }
+  header { display: flex; align-items: center; gap: 18px; margin-bottom: 28px; }
+  header img { width: 72px; height: 72px; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: .02em; }
+  h2 { margin-top: 44px; padding-bottom: 6px; border-bottom: 1px solid var(--ligne); font-size: 22px; }
+  h3 { margin: 0 0 6px; font-size: 17px; color: var(--ambre); }
+  p, li { color: var(--creme); }
+  .sous { color: var(--gris); margin: 4px 0 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+  nav a { padding: 6px 12px; border: 1px solid var(--ligne); border-radius: 999px; color: var(--creme); text-decoration: none; font-size: 14px; }
+  nav a:hover { border-color: var(--ambre); color: var(--ambre); }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: 12px; padding: 16px 18px; }
+  code, pre { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 14px; }
+  code { background: #232A35; padding: 1px 6px; border-radius: 5px; }
+  pre { background: #0F1218; border: 1px solid var(--ligne); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+  th { color: var(--gris); font-weight: 600; font-size: 14px; }
+  .note { border-left: 3px solid var(--ambre); padding: 8px 14px; background: var(--carte); border-radius: 0 8px 8px 0; }
+  a { color: var(--ambre); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img src="/usr/share/icons/hicolor/256x256/apps/t2os.png" alt="">
+  <div>
+    <h1>T2OS</h1>
+    <p class="sous">Documentation hors ligne — réseaux, Linux et cybersécurité</p>
+  </div>
+</header>
+
+<nav>
+  <a href="#demarrer">Démarrer</a>
+  <a href="#lab">Outils du lab</a>
+  <a href="#parcours">Parcours de diagnostic</a>
+  <a href="#vm">Machines virtuelles</a>
+  <a href="#applis">Applis TUTODECODE</a>
+  <a href="#installer">Installer</a>
+  <a href="#vieprivee">Vie privée</a>
+</nav>
+
+<h2 id="demarrer">Démarrer</h2>
+<div class="grille">
+  <div class="carte"><h3>Session live</h3><p>Utilisateur <code>t2os</code>, mot de passe <code>t2os</code>. Rien n'est écrit sur le disque de l'ordinateur : tout disparaît à l'extinction.</p></div>
+  <div class="carte"><h3>Terminal</h3><p>Tapez <code>aide</code> pour la liste des outils, <code>t2os-outil nmap</code> pour une fiche avec des exemples.</p></div>
+  <div class="carte"><h3>Menu « Lab T2OS »</h3><p>Chaque outil ouvre un terminal avec sa fiche en français, puis vous laisse la main.</p></div>
+</div>
+
+<h2 id="lab">Outils du lab</h2>
+<table>
+  <tr><th>Besoin</th><th>Outils</th><th>Pour commencer</th></tr>
+  <tr><td>Voir les machines et services d'un réseau</td><td>nmap</td><td><code>nmap -sn 192.168.1.0/24</code></td></tr>
+  <tr><td>Capturer et analyser du trafic</td><td>Wireshark, tshark, tcpdump</td><td><code>sudo tcpdump -i eth0 -n</code></td></tr>
+  <tr><td>Comprendre le DNS</td><td>dig, bind9</td><td><code>dig tutodecode.org</code></td></tr>
+  <tr><td>Configurer le réseau</td><td>ip, ss, NetworkManager</td><td><code>ip -br addr</code></td></tr>
+  <tr><td>Filtrer les paquets</td><td>nftables, iptables</td><td><code>sudo nft list ruleset</code></td></tr>
+  <tr><td>Administrer à distance</td><td>OpenSSH</td><td><code>ssh utilisateur@hôte</code></td></tr>
+  <tr><td>Tester une connexion</td><td>netcat, curl, traceroute, mtr</td><td><code>nc -zv hôte 22</code></td></tr>
+  <tr><td>Versionner ses scripts</td><td>git</td><td><code>git init</code></td></tr>
+</table>
+<p class="note">Les serveurs SSH et DNS sont installés mais <strong>arrêtés</strong> : le mot de passe de la session live est public. Démarrez-les à la demande (<code>sudo systemctl start ssh</code>).</p>
+
+<h2 id="parcours">Parcours : capturer → diagnostiquer → documenter</h2>
+<div class="grille">
+  <div class="carte"><h3>1. Diagnostiquer</h3><pre>t2os-diag</pre><p>Interfaces, routage, passerelle, DNS, accès Internet, ports en écoute. <code>--hors-ligne</code> pour ne rien tester vers Internet.</p></div>
+  <div class="carte"><h3>2. Capturer</h3><pre>sudo tcpdump -i eth0 -w capture.pcap</pre><p>Puis ouvrir <code>capture.pcap</code> dans Wireshark pour analyser.</p></div>
+  <div class="carte"><h3>3. Documenter</h3><p>Le rapport Markdown de <code>t2os-diag</code> est dans <code>~/Documents</code> : complétez-le avec vos observations et joignez la capture.</p></div>
+</div>
+
+<h2 id="vm">Machines virtuelles</h2>
+<p>virt-manager (menu Lab T2OS) crée et lance des machines virtuelles : pfSense, Debian, Windows… Les images ISO ne sont pas fournies (licences et taille) : téléchargez-les sur le site de chaque éditeur.</p>
+<pre>virsh list --all                          # machines existantes
+qemu-img create -f qcow2 disque.qcow2 20G # disque virtuel</pre>
+
+<h2 id="applis">Applis TUTODECODE</h2>
+<div class="grille">
+  <div class="carte"><h3>T2DECODE</h3><p>Cours, entraînements et labs guidés, hors ligne. Commande : <code>t2decode</code>.</p></div>
+  <div class="carte"><h3>TDC Studio</h3><p>Écrire et tester des cours au format <code>.tdc</code>. Commande : <code>tdc-studio</code>.</p></div>
+  <div class="carte"><h3>T2C Phantom</h3><p>Client du réseau pair à pair (version de test). Commande : <code>t2c-phantom</code>.</p></div>
+</div>
+<p>Ce sont de vrais paquets Debian : <code>dpkg -l t2decode</code>, <code>apt remove tdc-studio</code>…</p>
+
+<h2 id="installer">Installer T2OS sur le disque</h2>
+<p>Icône « Installer T2OS » : choix de la langue, du clavier, du disque, puis de <strong>votre</strong> nom d'utilisateur et mot de passe. Les applis et outils du lab sont installés avec le système. Aucune connexion Internet n'est nécessaire.</p>
+<p>Mises à jour de sécurité ensuite : <code>sudo apt update &amp;&amp; sudo apt full-upgrade</code>.</p>
+
+<h2 id="vieprivee">Vie privée</h2>
+<ul>
+  <li>Aucune télémétrie, aucun rapport de plantage, aucun test de connectivité vers un serveur tiers.</li>
+  <li>Pas de synchronisation automatique de l'heure (pour l'activer : <code>sudo systemctl unmask --now systemd-timesyncd</code>).</li>
+  <li>Firefox : télémétrie, études et contenus sponsorisés désactivés.</li>
+</ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<!-- Catégories T2OS dans le menu des applications (TUTODECODE, Lab T2OS) -->
+<Menu>
+  <Name>Applications</Name>
+  <Menu>
+    <Name>TUTODECODE</Name>
+    <Directory>t2os-tutodecode.directory</Directory>
+    <Include>
+      <Filename>t2os-documentation.desktop</Filename>
+      <Filename>t2os-a-propos.desktop</Filename>
+      <Filename>t2decode.desktop</Filename>
+      <Filename>tdc-studio.desktop</Filename>
+      <Filename>t2c-phantom.desktop</Filename>
+    </Include>
+  </Menu>
+  <Menu>
+    <Name>Lab T2OS</Name>
+    <Directory>t2os-lab.directory</Directory>
+    <Include>
+      <Category>X-T2OS-Lab</Category>
+      <Filename>org.wireshark.Wireshark.desktop</Filename>
+      <Filename>virt-manager.desktop</Filename>
+    </Include>
+  </Menu>
+  <!-- Les outils du lab ne sont pas aussi rangés dans « Autres » -->
+  <Menu>
+    <Name>Other</Name>
+    <Exclude><Category>X-T2OS-Lab</Category></Exclude>
+  </Menu>
+  <Layout>
+    <Merge type="files"/>
+    <Menuname>TUTODECODE</Menuname>
+    <Menuname>Lab T2OS</Menuname>
+    <Merge type="menus"/>
+  </Layout>
+</Menu>

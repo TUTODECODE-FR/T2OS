@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=À propos de T2OS
+Comment=Version du système et des applis TUTODECODE
+Exec=t2os-a-propos
+Icon=t2os
+Terminal=false
+Categories=System;

@@ -1,0 +1,110 @@
+#!/bin/sh
+# Fiches d'aide du lab T2OS : « t2os-outil » (liste) ou « t2os-outil nmap » (fiche puis shell).
+# shellcheck disable=SC2059  # codes couleur dans les formats printf, voulu
+A='\033[38;2;229;165;75m' C='\033[38;2;244;236;223m' G='\033[38;2;154;163;174m' R='\033[0m'
+
+titre() { printf "\n${A}━━ %s ━━${R}\n${C}%s${R}\n\n" "$1" "$2"; }
+ex() { printf "  ${A}\$${R} %-46s ${G}# %s${R}\n" "$1" "$2"; }
+fin() {
+	printf "\n${G}Manuel complet : ${A}man %s${G} · liste des outils : ${A}aide${R}\n\n" "$1"
+	[ -n "$T2OS_FICHE_SEULE" ] || exec "${SHELL:-/bin/bash}" -i
+}
+
+case "${1:-}" in
+nmap)
+	titre "nmap — scanner de réseau" "Découvre les machines d'un réseau et les services (ports) qu'elles exposent. Uniquement sur un réseau où vous en avez l'autorisation."
+	ex "nmap -sn 192.168.1.0/24" "quelles machines répondent ?"
+	ex "nmap 192.168.1.10" "ports ouverts les plus courants"
+	ex "sudo nmap -sV -p 1-1000 192.168.1.10" "versions des services"
+	ex "sudo nmap -O 192.168.1.10" "deviner le système d'exploitation"
+	fin nmap ;;
+tcpdump)
+	titre "tcpdump — capture de trafic en ligne de commande" "Affiche les paquets qui passent sur une interface. Wireshark sait relire ses captures."
+	ex "ip -br link" "nom des interfaces"
+	ex "sudo tcpdump -i eth0 -n" "tout le trafic, sans résolution DNS"
+	ex "sudo tcpdump -i eth0 -n port 53" "seulement le DNS"
+	ex "sudo tcpdump -i eth0 -w capture.pcap" "enregistrer pour Wireshark"
+	fin tcpdump ;;
+dig)
+	titre "dig — interroger le DNS" "Pose une question à un serveur DNS et montre la réponse brute."
+	ex "dig tutodecode.org" "adresse IPv4 (A)"
+	ex "dig AAAA tutodecode.org +short" "adresse IPv6, réponse courte"
+	ex "dig MX tutodecode.org" "serveurs de courrier"
+	ex "dig @127.0.0.1 lab.local" "interroger son propre bind9"
+	fin dig ;;
+bind9)
+	titre "bind9 — serveur DNS" "Monter son propre serveur DNS de lab. Installé mais arrêté par défaut."
+	ex "sudo systemctl start named" "démarrer le serveur"
+	ex "sudoedit /etc/bind/named.conf.local" "déclarer une zone"
+	ex "sudo named-checkconf" "vérifier la configuration"
+	ex "sudo journalctl -u named -f" "suivre le journal"
+	fin named ;;
+nft)
+	titre "nftables — pare-feu Linux" "Filtrer les paquets entrants et sortants. iptables est aussi disponible."
+	ex "sudo nft list ruleset" "règles actuelles"
+	ex "sudo nft add table inet lab" "créer une table"
+	ex "sudo nft add chain inet lab entree '{ type filter hook input priority 0; }'" "chaîne d'entrée"
+	ex "sudo nft add rule inet lab entree tcp dport 22 drop" "bloquer SSH"
+	fin nft ;;
+ssh)
+	titre "OpenSSH — administration à distance" "Le client est prêt ; le serveur est installé mais arrêté (mot de passe de la session live public)."
+	ex "ssh utilisateur@192.168.1.20" "se connecter"
+	ex "ssh-keygen -t ed25519" "créer une paire de clés"
+	ex "ssh-copy-id utilisateur@192.168.1.20" "installer sa clé publique"
+	ex "sudo systemctl start ssh" "démarrer le serveur sur T2OS"
+	fin ssh ;;
+nc)
+	titre "netcat — le couteau suisse TCP/UDP" "Ouvrir une connexion brute, écouter un port, tester un service."
+	ex "nc -l 4444" "écouter sur le port 4444"
+	ex "nc 192.168.1.20 4444" "s'y connecter depuis une autre machine"
+	ex "nc -zv 192.168.1.20 20-25" "tester une plage de ports"
+	ex "nc example.org 80" "puis taper : GET / HTTP/1.0 et Entrée deux fois"
+	fin nc ;;
+traceroute)
+	titre "traceroute / mtr — le chemin des paquets" "Montre les routeurs traversés jusqu'à une destination."
+	ex "traceroute tutodecode.org" "chemin, saut par saut"
+	ex "mtr tutodecode.org" "chemin et pertes en direct"
+	ex "ip route" "sa propre table de routage"
+	ex "ping -c 4 192.168.1.1" "la passerelle répond-elle ?"
+	fin traceroute ;;
+ip)
+	titre "iproute2 — configurer le réseau" "La commande ip remplace ifconfig et route."
+	ex "ip -br addr" "adresses de chaque interface"
+	ex "ip route" "table de routage"
+	ex "sudo ip addr add 10.0.0.1/24 dev eth0" "ajouter une adresse"
+	ex "ss -tulpn" "ports en écoute et programmes"
+	fin ip ;;
+curl)
+	titre "curl — parler HTTP et bien plus" "Télécharger, tester une API, voir les en-têtes d'un site."
+	ex "curl -I https://tutodecode.org" "en-têtes de la réponse"
+	ex "curl -v https://tutodecode.org -o /dev/null" "détail TLS et HTTP"
+	ex "curl -O https://exemple.org/fichier.iso" "télécharger un fichier"
+	ex "curl -s https://api.github.com | head" "interroger une API"
+	fin curl ;;
+git)
+	titre "git — versionner son travail" "Suivre les modifications de ses scripts et configurations."
+	ex "git init" "nouveau dépôt"
+	ex "git add . && git commit -s -m 'premier commit'" "enregistrer (signé)"
+	ex "git log --oneline" "historique"
+	ex "git diff" "ce qui a changé"
+	fin git ;;
+qemu)
+	titre "Machines virtuelles — QEMU, libvirt, virt-manager" "Lancer d'autres systèmes (pfSense, Debian, Windows…) dans T2OS. Les images ISO sont à télécharger soi-même."
+	ex "virt-manager" "interface graphique"
+	ex "virsh list --all" "machines existantes"
+	ex "qemu-img create -f qcow2 disque.qcow2 20G" "créer un disque virtuel"
+	ex "virsh net-list --all" "réseaux virtuels"
+	fin virt-manager ;;
+"" | -h | --help | liste)
+	printf "\n${A}  Lab T2OS — outils disponibles${R}  ${G}(t2os-outil <nom> pour la fiche)${R}\n\n"
+	for o in "nmap:scanner un réseau" "tcpdump:capturer du trafic" "dig:interroger le DNS" \
+		"bind9:monter un serveur DNS" "nft:pare-feu nftables" "ssh:administration à distance" \
+		"nc:connexions TCP/UDP brutes" "traceroute:chemin des paquets" "ip:configurer le réseau" \
+		"curl:HTTP en ligne de commande" "git:versionner son travail" "qemu:machines virtuelles"; do
+		printf "  ${A}%-11s${R} %s\n" "${o%%:*}" "${o#*:}"
+	done
+	printf "\n  ${C}Graphique :${R} Wireshark, virt-manager, T2DECODE, TDC Studio, T2C Phantom\n\n" ;;
+*)
+	echo "Outil inconnu : $1 (t2os-outil pour la liste)" >&2
+	exit 1 ;;
+esac
