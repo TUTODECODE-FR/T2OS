@@ -1,0 +1,4 @@
+# Wireshark : capture possible sans root pour les membres du groupe « wireshark »
+wireshark-common	wireshark-common/install-setuid	boolean	true
+# Pas de concours de popularité (au cas où le paquet serait tiré)
+popularity-contest	popularity-contest/participate	boolean	false

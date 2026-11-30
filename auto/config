@@ -1,0 +1,25 @@
+#!/bin/sh
+# Options live-build de T2OS (appelé par `lb config`). Voir lb_config(1).
+set -e
+
+lb config noauto \
+	--mode debian \
+	--distribution trixie \
+	--architectures amd64 \
+	--archive-areas "main contrib non-free-firmware" \
+	--security true \
+	--updates true \
+	--debian-installer none \
+	--bootloaders "grub-efi syslinux" \
+	--binary-images iso-hybrid \
+	--firmware-chroot true \
+	--firmware-binary false \
+	--memtest none \
+	--checksums sha256 \
+	--zsync false \
+	--iso-application "T2OS" \
+	--iso-publisher "Association TUTODECODE - https://tutodecode.org" \
+	--iso-volume "T2OS" \
+	--image-name "t2os" \
+	--bootappend-live "boot=live components quiet splash locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris username=t2os user-fullname=T2OS hostname=t2os" \
+	"${@}"

@@ -1,0 +1,26 @@
+# Outils de lab réseau / système, utilisables hors ligne
+nmap
+wireshark
+tshark
+tcpdump
+bind9
+bind9-dnsutils
+iproute2
+iptables
+nftables
+openssh-client
+openssh-server
+netcat-openbsd
+traceroute
+mtr-tiny
+curl
+git
+whois
+ethtool
+# Virtualisation (pfSense, etc. : l'image ISO est à télécharger soi-même)
+qemu-system-x86
+qemu-utils
+ovmf
+libvirt-daemon-system
+libvirt-clients
+virt-manager

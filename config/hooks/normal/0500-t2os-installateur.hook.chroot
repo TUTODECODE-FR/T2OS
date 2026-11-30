@@ -1,0 +1,23 @@
+#!/bin/sh
+# Calamares : habillage T2OS et groupes de lab pour l'utilisateur créé à l'installation.
+set -e
+[ -f /etc/calamares/settings.conf ] || exit 0
+
+B=/etc/calamares/branding
+# Reprend les fichiers du thème Debian (diaporama) sans écraser nos fichiers.
+cp -an "$B/debian/." "$B/t2os/"
+cp /usr/share/t2os/logo-256.png "$B/t2os/logo.png"
+cp /usr/share/t2os/calamares-bienvenue.png "$B/t2os/bienvenue.png"
+sed -i 's|^branding:.*|branding: t2os|' /etc/calamares/settings.conf
+
+# Groupes ajoutés à l'utilisateur installé (créés s'ils manquent)
+U=/etc/calamares/modules/users.conf
+if [ -f "$U" ] && ! grep -q 'name: wireshark' "$U"; then
+	sed -i '/^defaultGroups:/a\    - name: wireshark\n      must_exist: false\n      system: true\n    - name: libvirt\n      must_exist: false\n      system: true\n    - name: kvm\n      must_exist: false\n      system: true' "$U"
+fi
+
+# Le lanceur de bureau de l'installateur, en français
+for f in /usr/share/applications/install-debian.desktop /etc/skel/Desktop/install-debian.desktop; do
+	[ -f "$f" ] && sed -i -e 's|^Name=.*|Name=Installer T2OS|' -e 's|^Name\[fr\]=.*|Name[fr]=Installer T2OS|' "$f"
+done
+exit 0

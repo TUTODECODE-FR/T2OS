@@ -1,0 +1,9 @@
+# Dépendances des applis TUTODECODE (binaires Flutter / Wails des releases GitHub)
+# T2DECODE et TDC Studio (Flutter GTK)
+libgtk-3-0t64
+libsecret-1-0
+libepoxy0
+# T2C Phantom (Wails : GTK + WebKitGTK 4.1)
+libwebkit2gtk-4.1-0
+libsoup-3.0-0
+libjavascriptcoregtk-4.1-0

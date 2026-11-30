@@ -1,0 +1,120 @@
+# T2OS
+
+**T2OS** est l'image Debian live (et installable) de l'association **TUTODECODE** : un environnement de lab
+identique pour tout le monde, sur clé USB, pour les ateliers réseaux, Linux et cybersécurité.
+
+T2OS n'est **pas** un système fait de zéro : c'est Debian 13 « trixie » (amd64), construite avec
+[`live-build`](https://live-team.pages.debian.net/live-manual/), avec un habillage TUTODECODE et une
+sélection d'outils. Les mises à jour de sécurité viennent de Debian (`sudo apt update && sudo apt full-upgrade`).
+
+## Contenu
+
+| | |
+|---|---|
+| Bureau | XFCE, LightDM, français (`fr_FR.UTF-8`), clavier AZERTY, fuseau Europe/Paris |
+| Applis TUTODECODE | **T2DECODE**, **TDC Studio**, client **T2C Phantom** (version de test), dans `/opt/tutodecode` |
+| Réseau | nmap, Wireshark/tshark, tcpdump, bind9 + outils DNS (dig), iproute2, iptables, nftables, OpenSSH, netcat, traceroute, mtr, curl, whois, ethtool |
+| Virtualisation | QEMU, OVMF (UEFI), libvirt, virt-manager (pour lancer pfSense, etc.) |
+| Divers | git, Firefox ESR (politiques sans télémétrie), installateur Calamares |
+
+**Aucune image pfSense n'est fournie** (licence et taille) : la télécharger sur le site de Netgate puis la
+lancer dans virt-manager.
+
+### Session live
+
+- Utilisateur `t2os`, mot de passe `live` (droits `sudo`), membre des groupes `wireshark`, `libvirt`, `kvm`.
+- Les serveurs SSH et DNS (bind9) sont installés **mais arrêtés** (le mot de passe live est public) :
+  `sudo systemctl start ssh` / `sudo systemctl start named`.
+- Installation sur disque : icône « Installer T2OS » (Calamares). Fonctionne sans Internet.
+
+## Aucune télémétrie
+
+- popularity-contest, apport, whoopsie, kerneloops… interdits par épinglage apt
+  (`config/includes.chroot_before_packages/etc/apt/preferences.d/`) et retirés s'ils apparaissent.
+- Rien ne contacte de service tiers au démarrage :
+  - NetworkManager sans test de connectivité ;
+  - pas de synchro NTP automatique (`systemd-timesyncd` masqué ; pour la réactiver :
+    `sudo systemctl unmask --now systemd-timesyncd`) ;
+  - pas de téléchargement apt en tâche de fond (`apt-daily` masqué) ;
+  - Calamares sans géolocalisation par IP ni test d'accès Internet.
+- Firefox : télémétrie, études, Pocket et suggestions désactivées par politique
+  (Firefox reste un navigateur : il contacte les sites qu'on visite).
+
+## Construire l'ISO
+
+Prérequis : Docker ou Podman, **25 Go libres** (chroot + cache + ISO d'environ 3 Go).
+
+```bash
+sh build.sh
+```
+
+Résultat : `sortie/t2os-<version>-amd64.iso` et `sortie/SHA256SUMS`.
+
+- La construction se fait dans un conteneur `debian:trixie` amd64 privilégié (nécessaire pour les montages du
+  chroot). Sur un Mac Apple Silicon, Docker passe par l'émulation (Colima :
+  `colima start --vm-type vz --vz-rosetta --cpu 4 --memory 8 --disk 60`) : compter 1 à 2 h.
+- Sur une Debian : `sudo sh build.sh --local`.
+- Le cache des paquets `.deb` est conservé dans le volume Docker `t2os-cache`
+  (`docker volume rm t2os-cache` pour le vider).
+
+Étapes faites par `build.sh` :
+
+1. `scripts/recuperer-applis.sh` : télécharge les archives Linux des releases GitHub listées dans
+   [`applis.conf`](applis.conf), vérifie leur SHA256 **deux fois** (valeur épinglée dans `applis.conf` +
+   `SHA256SUMS.txt` de la release) et les extrait dans `/opt/tutodecode`.
+2. `scripts/generer-visuels.sh` : génère fond d'écran, écrans GRUB/ISOLINUX, logo Plymouth, images
+   Calamares et icônes à partir de `assets/logo.png`.
+3. `lb config` (options dans [`auto/config`](auto/config)) puis `lb build`.
+
+### Mettre à jour une appli
+
+Changer le tag dans `applis.conf`, puis :
+
+```bash
+sh scripts/recuperer-applis.sh --afficher-sommes
+```
+
+Vérifier que `réel` = `publié`, recopier la somme dans `applis.conf`, reconstruire.
+
+## Tester
+
+```bash
+sh scripts/test-qemu.sh
+```
+
+Options : `--uefi` (démarrage UEFI), `--capture` (sans fenêtre : capture d'écran après `DELAI` secondes
+dans `sortie/capture-qemu.ppm`). Sur Mac, QEMU émule le x86 (pas de KVM) : le démarrage est lent.
+UTM fonctionne aussi (VM « Émuler », x86_64, ISO en lecteur CD).
+
+Clé USB : `sudo dd if=sortie/t2os-…-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync`
+(ou Balena Etcher / GNOME Disques). L'image est hybride : BIOS et UEFI (Secure Boot via shim Debian).
+
+## Arborescence
+
+```
+auto/config                      options live-build (distribution, chargeurs, paramètres de démarrage)
+applis.conf                      applis TUTODECODE préinstallées (version + SHA256 épinglés)
+config/package-lists/            paquets : bureau, lab, applis (dépendances), installateur, live
+config/hooks/normal/             scripts exécutés dans le chroot (identité, sans télémétrie, services,
+                                 Plymouth, Calamares, applis) et sur l'image (menu GRUB)
+config/includes.chroot_*         fichiers copiés tels quels dans le système
+config/bootloaders/              thèmes GRUB et ISOLINUX (textes, couleurs, délai de 10 s)
+config/preseed/                  réponses debconf (Wireshark sans root)
+scripts/                         téléchargement des applis, visuels, test QEMU
+.github/workflows/iso.yml        CI : shellcheck, DCO, ISO + SHA256SUMS + test de démarrage, artefact
+```
+
+## Intégration continue
+
+`.github/workflows/iso.yml` construit l'ISO à chaque push sur `main`, sur les tags `v*` et à la demande,
+vérifie le DCO des pull requests, fait un test de démarrage dans QEMU et dépose l'ISO, `SHA256SUMS` et
+la capture d'écran en artefact (14 jours). **Aucune release n'est publiée automatiquement.**
+
+## Contribuer
+
+Chaque commit doit être signé (DCO) : `git commit -s`.
+
+## Licences
+
+Les logiciels inclus gardent leurs licences (Debian : voir `/usr/share/doc/*/copyright`). Le nom et le logo
+TUTODECODE sont réservés à l'association.

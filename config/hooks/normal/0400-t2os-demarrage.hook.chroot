@@ -1,0 +1,24 @@
+#!/bin/sh
+# Écran de démarrage Plymouth « t2os » (dérivé du thème spinner, logo TUTODECODE).
+set -e
+SRC=/usr/share/plymouth/themes/spinner
+DST=/usr/share/plymouth/themes/t2os
+LOGO=/usr/share/t2os/plymouth-logo.png
+[ -d "$SRC" ] && [ -f "$LOGO" ] || { echo "T2OS: thème spinner ou logo absent, Plymouth non personnalisé"; exit 0; }
+
+rm -rf "$DST"
+cp -a "$SRC" "$DST"
+mv "$DST/spinner.plymouth" "$DST/t2os.plymouth"
+cp "$LOGO" "$DST/watermark.png"
+sed -i \
+	-e 's|^Name=.*|Name=T2OS|' \
+	-e 's|^Description=.*|Description=Démarrage de T2OS (association TUTODECODE)|' \
+	-e "s|$SRC|$DST|g" \
+	-e 's|^WatermarkVerticalAlignment=.*|WatermarkVerticalAlignment=.45|' \
+	"$DST/t2os.plymouth"
+# Fond sombre assorti au logo
+grep -q '^BackgroundStartColor' "$DST/t2os.plymouth" || sed -i '/^\[two-step\]/a BackgroundStartColor=0x14181f\nBackgroundEndColor=0x14181f' "$DST/t2os.plymouth"
+sed -i -e 's|^BackgroundStartColor=.*|BackgroundStartColor=0x14181f|' -e 's|^BackgroundEndColor=.*|BackgroundEndColor=0x14181f|' "$DST/t2os.plymouth"
+
+plymouth-set-default-theme t2os
+update-initramfs -u -k all

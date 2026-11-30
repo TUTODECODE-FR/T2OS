@@ -1,0 +1,7 @@
+#!/bin/sh
+# Services de lab installés mais ARRÊTÉS par défaut : une clé live a un mot de passe connu.
+# Les démarrer à la demande : sudo systemctl start ssh   /   sudo systemctl start named
+set -e
+for s in ssh.service named.service; do
+	systemctl disable "$s" 2>/dev/null || true
+done

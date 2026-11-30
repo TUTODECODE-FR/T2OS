@@ -1,0 +1,13 @@
+#!/bin/sh
+# Étape binaire (répertoire courant = binary/) : nom « T2OS » dans le menu GRUB,
+# dont les libellés « Live system » sont codés en dur dans live-build.
+set -e
+for f in boot/grub/grub.cfg boot/grub/install_start_gui.cfg; do
+	[ -f "$f" ] || continue
+	sed -i \
+		-e 's|Live system (\([^)]*\) fail-safe mode)|T2OS live (\1, mode sans échec)|g' \
+		-e 's|Live system (\([^)]*\))|T2OS live (\1)|g' \
+		-e 's|Live system, kernel|T2OS live, noyau|g' \
+		-e 's|"Utilities..."|"Utilitaires..."|g' \
+		"$f"
+done

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Nettoyage : garde config/ (versionné) et le cache des paquets.
+set -e
+lb clean noauto "${@}"
+rm -f config/binary config/bootstrap config/chroot config/common config/source
+rm -f build.log

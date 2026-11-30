@@ -1,0 +1,32 @@
+#!/bin/sh
+# Identité T2OS : /etc/os-release, /etc/issue, fond d'écran par défaut.
+# ID reste « debian » (ID_LIKE implicite) : GRUB signé, Calamares et apt s'appuient dessus.
+set -e
+
+# os-release détourné proprement (survit aux mises à jour de base-files)
+dpkg-divert --quiet --local --rename --add --divert /usr/lib/os-release.debian /usr/lib/os-release
+cat > /usr/lib/os-release <<'FIN'
+PRETTY_NAME="T2OS 1.0 (base Debian 13 trixie)"
+NAME="T2OS"
+VERSION_ID="13"
+VERSION="1.0 (trixie)"
+VERSION_CODENAME=trixie
+ID=debian
+VARIANT="T2OS"
+VARIANT_ID=t2os
+HOME_URL="https://tutodecode.org/"
+SUPPORT_URL="https://tutodecode.org/"
+BUG_REPORT_URL="https://github.com/TUTODECODE-FR"
+FIN
+ln -sf ../usr/lib/os-release /etc/os-release
+
+printf 'T2OS 1.0 (Debian 13) \\n \\l\n\n' > /etc/issue
+printf 'T2OS 1.0 (Debian 13)\n' > /etc/issue.net
+
+# Fond d'écran par défaut (XFCE Debian passe par l'alternative desktop-background)
+FOND=/usr/share/backgrounds/t2os/t2os-fond.png
+if [ -f "$FOND" ]; then
+	update-alternatives --install /usr/share/images/desktop-base/desktop-background \
+		desktop-background "$FOND" 100
+	update-alternatives --set desktop-background "$FOND"
+fi

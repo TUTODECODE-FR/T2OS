@@ -1,0 +1,27 @@
+#!/bin/sh
+# Aucune télémétrie, rien qui contacte un service tiers au démarrage.
+set -e
+
+# 1. Paquets de télémétrie / rapport de plantage : retirés s'ils ont été tirés malgré l'épinglage.
+for p in popularity-contest apport apport-gtk whoopsie kerneloops ubuntu-report network-manager-config-connectivity-debian; do
+	if dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed"; then
+		apt-get purge -y "$p"
+	fi
+done
+
+# 2. Pas de synchronisation NTP automatique (contacte debian.pool.ntp.org au démarrage).
+#    Pour la réactiver : sudo systemctl unmask --now systemd-timesyncd
+systemctl mask systemd-timesyncd.service 2>/dev/null || true
+
+# 3. Pas de téléchargement apt en tâche de fond (apt-daily) : les mises à jour se lancent à la main.
+systemctl mask apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
+
+# 4. NetworkManager : pas de test de connectivité vers un serveur externe.
+mkdir -p /etc/NetworkManager/conf.d
+printf '[connectivity]\nenabled=false\n' > /etc/NetworkManager/conf.d/90-t2os-sans-connectivite.conf
+
+# 5. Firefox : politiques sans télémétrie (fichier fourni dans /etc/firefox/policies).
+if [ -d /usr/lib/firefox-esr ]; then
+	mkdir -p /usr/lib/firefox-esr/distribution
+	cp /etc/firefox/policies/policies.json /usr/lib/firefox-esr/distribution/policies.json
+fi

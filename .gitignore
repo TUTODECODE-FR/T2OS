@@ -1,0 +1,35 @@
+# Produits de construction live-build
+/.build/
+/cache/
+/chroot/
+/binary/
+/local/
+*.iso
+*.img
+*.contents
+*.files
+*.packages
+*.hybrid.iso.zsync
+build.log
+chroot.files
+/config/*
+!/config/package-lists/
+!/config/hooks/
+!/config/preseed/
+!/config/bootloaders/
+!/config/includes.chroot_before_packages/
+!/config/includes.chroot_after_packages/
+# Fichiers générés par scripts/ (applis téléchargées, visuels)
+/config/includes.chroot_after_packages/opt/tutodecode/
+/config/includes.chroot_after_packages/usr/share/t2os/
+/config/includes.chroot_after_packages/usr/share/backgrounds/
+/config/includes.chroot_after_packages/usr/share/icons/
+/config/bootloaders/grub-pc/splash.png
+/config/bootloaders/syslinux_common/splash.png
+/telechargements/
+/sortie/
+# Hooks par défaut de live-build (liens symboliques créés par lb config)
+/config/hooks/*
+!/config/hooks/normal/
+/config/hooks/normal/*
+!/config/hooks/normal/*t2os*

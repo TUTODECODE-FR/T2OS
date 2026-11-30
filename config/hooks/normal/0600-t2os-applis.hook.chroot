@@ -1,0 +1,29 @@
+#!/bin/sh
+# Applis TUTODECODE (déposées dans /opt/tutodecode par scripts/recuperer-applis.sh) :
+# commandes dans le PATH, cache d'icônes, et contrôle qu'aucune bibliothèque ne manque.
+set -e
+O=/opt/tutodecode
+for f in "$O/t2decode/T2DECODE" "$O/tdc-studio/tdc_sdk" "$O/t2c-phantom/T2C-Phantom"; do
+	[ -x "$f" ] || { echo "T2OS: $f manquant (lancer scripts/recuperer-applis.sh)"; exit 1; }
+done
+ln -sf "$O/t2decode/T2DECODE" /usr/local/bin/t2decode
+ln -sf "$O/tdc-studio/tdc_sdk" /usr/local/bin/tdc-studio
+ln -sf "$O/t2c-phantom/T2C-Phantom" /usr/local/bin/t2c-phantom
+
+# Échec de la construction si une dépendance dynamique manque
+MANQUE=$(for f in "$O/t2decode/T2DECODE" "$O/t2decode/lib/"*.so "$O/tdc-studio/tdc_sdk" "$O/tdc-studio/lib/"*.so "$O/t2c-phantom/T2C-Phantom"; do
+	LD_LIBRARY_PATH="$(dirname "$f")/lib:$(dirname "$f")" ldd "$f" 2>/dev/null | grep 'not found' | sed "s|^|$f: |"
+done)
+if [ -n "$MANQUE" ]; then
+	echo "T2OS: bibliothèques manquantes :"; echo "$MANQUE"; exit 1
+fi
+
+gtk-update-icon-cache -q -f /usr/share/icons/hicolor 2>/dev/null || true
+update-desktop-database -q /usr/share/applications 2>/dev/null || true
+
+# Raccourcis sur le bureau de l'utilisateur live (et des futurs comptes)
+mkdir -p /etc/skel/Desktop
+for d in t2decode tdc-studio t2c-phantom; do
+	cp "/usr/share/applications/$d.desktop" /etc/skel/Desktop/
+	chmod +x "/etc/skel/Desktop/$d.desktop"
+done

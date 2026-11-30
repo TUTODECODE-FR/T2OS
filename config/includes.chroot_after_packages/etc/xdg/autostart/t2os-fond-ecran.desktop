@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Fond d'écran T2OS
+Exec=/usr/local/lib/t2os/fond-ecran.sh
+OnlyShowIn=XFCE;
+NoDisplay=true

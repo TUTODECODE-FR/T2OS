@@ -1,0 +1,78 @@
+# Construction de l'ISO T2OS : SHA256SUMS + artefact téléchargeable.
+# Ne publie AUCUNE release (publication = décision manuelle de l'association).
+name: ISO T2OS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    name: DCO (Signed-off-by)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Chaque commit doit être signé (git commit -s)
+        run: |
+          manquants=0
+          for c in $(git rev-list ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}); do
+            if ! git log -1 --format=%B "$c" | grep -q '^Signed-off-by: '; then
+              echo "::error::Commit $c sans Signed-off-by"; manquants=1
+            fi
+          done
+          exit $manquants
+
+  verifs:
+    name: Vérifications (shellcheck)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck -s sh build.sh scripts/*.sh auto/* config/hooks/normal/*
+
+  iso:
+    name: Construction de l'ISO
+    needs: verifs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Libérer de l'espace disque
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af >/dev/null
+          df -h /
+      - name: Construire l'ISO (conteneur Debian trixie)
+        run: sh build.sh
+      - name: Vérifier les empreintes
+        run: cd sortie && sha256sum -c SHA256SUMS && ls -lh
+      - name: Test de démarrage (BIOS, sans écran)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 netcat-openbsd >/dev/null
+          sudo chmod 666 /dev/kvm || true
+          DELAI=240 sh scripts/test-qemu.sh --capture
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          convert sortie/capture-qemu.ppm sortie/capture-qemu.png && rm sortie/capture-qemu.ppm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: t2os-iso-${{ github.sha }}
+          path: sortie/*
+          retention-days: 14
+          compression-level: 0

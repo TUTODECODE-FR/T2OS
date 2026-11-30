@@ -1,0 +1,5 @@
+# T2OS : paquets de télémétrie, de rapport de plantage ou de « vérification de connectivité »
+# interdits (priorité négative = jamais installés, même en dépendance recommandée).
+Package: popularity-contest apport apport-gtk whoopsie kerneloops ubuntu-report network-manager-config-connectivity-debian
+Pin: release a=*
+Pin-Priority: -1

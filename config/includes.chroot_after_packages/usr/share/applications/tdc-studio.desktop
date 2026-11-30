@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TDC Studio
+Comment=Écrire et tester des cours au format .tdc
+Exec=/opt/tutodecode/tdc-studio/tdc_sdk
+Icon=tdc-studio
+Terminal=false
+Categories=Education;Development;
