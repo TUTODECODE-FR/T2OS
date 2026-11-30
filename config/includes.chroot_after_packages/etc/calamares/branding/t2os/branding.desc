@@ -1,5 +1,4 @@
-# Habillage Calamares de T2OS. Les autres fichiers (show.qml, diaporama) sont copiés
-# depuis le thème Debian par le hook 0500, seules ces valeurs et les images changent.
+# Habillage Calamares de T2OS (diaporama : show.qml ; images copiées par le hook 0500).
 ---
 componentName:  t2os
 welcomeStyleCalamares: false
@@ -11,7 +10,7 @@ windowPlacement: center
 strings:
     productName:         "T2OS"
     shortProductName:    "T2OS"
-    version:             "1.0 (Debian 13 trixie)"
+    version:             "1.0"
     shortVersion:        "1.0"
     versionedName:       "T2OS 1.0"
     shortVersionedName:  "T2OS 1.0"
