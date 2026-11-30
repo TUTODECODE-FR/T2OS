@@ -22,10 +22,15 @@ lancer dans virt-manager.
 
 ### Session live
 
-- Utilisateur `t2os`, mot de passe `live` (droits `sudo`), membre des groupes `wireshark`, `libvirt`, `kvm`.
-- Les serveurs SSH et DNS (bind9) sont installés **mais arrêtés** (le mot de passe live est public) :
+Comme Kali, deux usages :
+
+- **Session live prête à l'emploi** : utilisateur `t2os`, mot de passe `t2os` (droits `sudo`), membre des groupes
+  `wireshark`, `libvirt`, `kvm`.
+- **Installation personnalisée** (Calamares) : on choisit son nom d'utilisateur et son mot de passe ; les applis
+  TUTODECODE et les outils de lab sont installés tels quels.
+- Les serveurs SSH et DNS (bind9) sont installés **mais arrêtés** (le mot de passe de la session live est public) :
   `sudo systemctl start ssh` / `sudo systemctl start named`.
-- Installation sur disque : icône « Installer T2OS » (Calamares). Fonctionne sans Internet.
+- Installation sur disque : icône « Installer T2OS ». Fonctionne sans Internet.
 
 ## Aucune télémétrie
 

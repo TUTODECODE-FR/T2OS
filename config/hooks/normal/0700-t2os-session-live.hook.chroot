@@ -1,0 +1,10 @@
+#!/bin/sh
+# Session live « à la Kali » : utilisateur t2os, mot de passe t2os (au lieu de « live »).
+# live-config code le mot de passe en dur dans 0030-user-setup : on remplace son empreinte.
+# Sur un système installé avec Calamares, c'est le compte choisi à l'installation qui compte.
+set -e
+F=/usr/lib/live/config/0030-user-setup
+[ -f "$F" ] || F=/lib/live/config/0030-user-setup
+EMPREINTE=$(echo t2os | mkpasswd -s -m sha-512)
+sed -i "s|^\t_PASSWORD=.*|\t_PASSWORD='$EMPREINTE'|" "$F"
+grep -q "_PASSWORD='\\\$6\\\$" "$F" || { echo "T2OS: mot de passe live non modifié"; exit 1; }

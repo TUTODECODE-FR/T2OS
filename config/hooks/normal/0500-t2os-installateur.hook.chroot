@@ -20,6 +20,7 @@ fi
 for f in /usr/share/applications/*install-debian.desktop /etc/skel/Desktop/*install-debian.desktop; do
 	[ -f "$f" ] || continue
 	sed -i -e '/^Name\[/d' -e '/^GenericName\[/d' -e '/^Comment\[/d' \
-		-e 's|^Name=.*|Name=Installer T2OS|' -e 's|^Comment=.*|Comment=Installer T2OS sur le disque|' "$f"
+		-e 's|^Name=.*|Name=Installer T2OS|' -e 's|^Comment=.*|Comment=Installer T2OS sur le disque|' \
+		-e 's|^Icon=.*|Icon=t2os|' "$f"
 done
 exit 0

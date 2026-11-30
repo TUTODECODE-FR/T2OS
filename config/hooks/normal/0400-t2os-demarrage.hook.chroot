@@ -23,5 +23,10 @@ sed -i \
 grep -q '^BackgroundStartColor' "$DST/t2os.plymouth" || sed -i '/^\[two-step\]/a BackgroundStartColor=0x14181f\nBackgroundEndColor=0x14181f' "$DST/t2os.plymouth"
 sed -i -e 's|^BackgroundStartColor=.*|BackgroundStartColor=0x14181f|' -e 's|^BackgroundEndColor=.*|BackgroundEndColor=0x14181f|' "$DST/t2os.plymouth"
 
+# Le thème two-step de Debian affiche /usr/share/plymouth/debian-logo.png (« debian 13 ») :
+# remplacé par le logo T2OS (détournement dpkg, survit aux mises à jour de plymouth).
+dpkg-divert --quiet --local --rename --add --divert /usr/share/plymouth/debian-logo.png.debian /usr/share/plymouth/debian-logo.png
+cp "$LOGO" /usr/share/plymouth/debian-logo.png
+
 plymouth-set-default-theme t2os
 update-initramfs -u -k all
