@@ -71,7 +71,8 @@ jobs:
           DELAI=240 sh scripts/test-qemu.sh --capture
           sudo apt-get install -y -qq imagemagick >/dev/null
           for c in capture-qemu capture-terminal; do if [ -f sortie/$c.ppm ]; then convert sortie/$c.ppm sortie/$c.png && rm sortie/$c.ppm; fi; done
-      - uses: actions/upload-artifact@v7
+      - if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: t2os-iso-${{ github.sha }}
           path: sortie/*

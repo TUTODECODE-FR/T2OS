@@ -43,7 +43,7 @@ if $CAPTURE; then
 	sleep 8
 	mon "screendump sortie/capture-terminal.ppm"
 	mon "quit"
-	sleep 5; kill "$PID" 2>/dev/null; wait "$PID" || true
+	sleep 5; kill "$PID" 2>/dev/null || true; wait "$PID" || true
 	echo "Captures : sortie/capture-qemu.ppm sortie/capture-terminal.ppm"
 else
 	qemu-system-x86_64 "$@"
