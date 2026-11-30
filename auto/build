@@ -1,4 +1,6 @@
 #!/bin/sh
-# Construction complète ; le journal va dans build.log.
+# Construction complète ; le journal va dans build.log. Le code de sortie est celui de lb build.
 set -e
-lb build noauto "${@}" 2>&1 | tee build.log
+mkdir -p .build
+{ lb build noauto "${@}" 2>&1; echo $? > .build/code-sortie; } | tee build.log
+exit "$(cat .build/code-sortie)"

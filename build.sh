@@ -45,6 +45,25 @@ MOTEUR=${MOTEUR:-$(command -v docker || command -v podman || true)}
 [ -n "$MOTEUR" ] || { echo "ERREUR : ni docker ni podman (macOS : brew install colima docker && colima start)." >&2; exit 1; }
 mkdir -p sortie
 
+# Hôte non x86 (Mac Apple Silicon) : Rosetta ne fonctionne pas dans le chroot de debootstrap
+# (« Unable to execute target architecture »). On la met de côté le temps du build pour que
+# l'émulation QEMU (binfmt qemu-x86_64, désactivée par Colima quand Rosetta est active) prenne
+# le relais, puis on rétablit l'état initial.
+rosetta() { # 0 = désactiver, 1 = réactiver ; ne fait rien si Rosetta n'est pas enregistrée
+	# shellcheck disable=SC2016
+	"$MOTEUR" run --rm --privileged "$IMAGE" sh -c '
+		d=/proc/sys/fs/binfmt_misc
+		[ -e "$d/status" ] || mount -t binfmt_misc none "$d"
+		[ -e "$d/rosetta" ] || exit 0
+		echo "$1" > "$d/rosetta"
+		[ -e "$d/qemu-x86_64" ] && echo "$((1 - $1))" > "$d/qemu-x86_64"
+		true' sh "$1"
+}
+if [ "$(uname -m)" != x86_64 ]; then
+	rosetta 0
+	trap 'rosetta 1' EXIT
+fi
+
 # Le chroot est construit DANS le conteneur (un dossier partagé macOS ne supporte pas mknod/chown) ;
 # le cache des paquets .deb est gardé dans le volume « t2os-cache », seule l'ISO revient dans sortie/.
 "$MOTEUR" run --rm --privileged --platform linux/amd64 \
