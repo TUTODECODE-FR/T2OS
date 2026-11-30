@@ -1,12 +1,11 @@
 #!/bin/sh
 # Génère les visuels T2OS à partir de assets/logo.png (ImageMagick + police DejaVu) :
 # fond d'écran, écrans GRUB/ISOLINUX, logo Plymouth, images Calamares, icônes des applis.
-# Paquets Debian : imagemagick fonts-dejavu-core
+# Paquets Debian : imagemagick fonts-dejavu-core python3-pil
 set -eu
 cd "$(dirname "$0")/.."
 IM=$(command -v magick || command -v convert)
 GRAS=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
-NORMAL=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
 NUIT="#14181F"   # fond sombre (démarrage)
 CLAIR="#F4ECDF"  # texte clair
 I=config/includes.chroot_after_packages
@@ -22,13 +21,9 @@ $IM -size 500x500 xc:"$CLAIR" "$T/alpha.png" -alpha off -compose copy_opacity -c
 
 mkdir -p "$I/usr/share/backgrounds/t2os" "$I/usr/share/t2os" "$B/grub-pc" "$B/syslinux_common"
 
-# Fond d'écran 1920x1080, sombre : les noms des icônes du bureau XFCE sont écrits en blanc
-$IM -size 1920x1080 xc:"$NUIT" \
-	\( "$T/clair.png" -resize 420x420 \) -gravity center -geometry +0-120 -composite \
-	-font "$GRAS" -pointsize 96 -fill "$CLAIR" -annotate +0+170 'T2OS' \
-	-font "$NORMAL" -pointsize 30 -fill '#9AA3AE' \
-	-annotate +0+250 'Association TUTODECODE · réseaux, Linux et cybersécurité, hors ligne' \
-	"$I/usr/share/backgrounds/t2os/t2os-fond.png"
+# Fonds d'écran (dessinés par scripts/generer-fonds.py, sans IA) ; t2os-fond.png = fond par défaut
+python3 scripts/generer-fonds.py assets/logo.png "$I/usr/share/backgrounds/t2os"
+cp "$I/usr/share/backgrounds/t2os/t2os-reseau.png" "$I/usr/share/backgrounds/t2os/t2os-fond.png"
 
 # GRUB (800x600 : le menu commence à 52 % de la hauteur)
 $IM -size 800x600 xc:"$NUIT" \

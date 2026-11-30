@@ -1,0 +1,10 @@
+#!/bin/sh
+# Bureau T2OS : shell maison (prompt, alias, bannière fastfetch) pour les comptes créés depuis /etc/skel.
+set -e
+grep -q '/etc/t2os/bashrc' /etc/skel/.bashrc || printf '\n# Shell T2OS\n[ -f /etc/t2os/bashrc ] && . /etc/t2os/bashrc\n' >> /etc/skel/.bashrc
+# Logo de l'écran de connexion (slick-greeter)
+[ -f /usr/share/t2os/plymouth-logo.png ] && cp /usr/share/t2os/plymouth-logo.png /usr/share/t2os/logo-connexion.png
+# Thème GTK par défaut aussi pour les applis lancées hors session XFCE (root, greeter)
+mkdir -p /etc/gtk-3.0
+printf '[Settings]\ngtk-theme-name=Orchis-Dark\ngtk-icon-theme-name=Papirus-Dark\ngtk-cursor-theme-name=Bibata-Modern-Classic\ngtk-font-name=Inter 10\ngtk-application-prefer-dark-theme=1\n' > /etc/gtk-3.0/settings.ini
+exit 0

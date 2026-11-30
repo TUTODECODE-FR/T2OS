@@ -1,0 +1,30 @@
+// Bannière de terminal T2OS (fastfetch lit /etc/xdg/fastfetch/config.jsonc par défaut).
+// Logo : /etc/t2os/logo-ascii.txt, généré depuis assets/logo.png par scripts/generer-logo-ascii.py.
+{
+  "logo": {
+    "type": "file",
+    "source": "/etc/t2os/logo-ascii.txt",
+    "color": { "1": "38;2;229;165;75", "2": "38;2;244;236;223" },
+    "padding": { "top": 0, "left": 1, "right": 3 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "38;2;229;165;75", "title": "38;2;244;236;223" }
+  },
+  "modules": [
+    "title",
+    "separator",
+    { "type": "os", "key": "Système ", "format": "{pretty-name}" },
+    { "type": "kernel", "key": "Noyau   " },
+    { "type": "uptime", "key": "Allumé  " },
+    { "type": "packages", "key": "Paquets " },
+    { "type": "de", "key": "Bureau  " },
+    { "type": "cpu", "key": "CPU     " },
+    { "type": "memory", "key": "Mémoire " },
+    { "type": "localip", "key": "IP      " },
+    "break",
+    { "type": "custom", "format": "\u001b[38;2;154;163;174mTapez \u001b[38;2;229;165;75maide\u001b[38;2;154;163;174m pour les outils du lab · \u001b[38;2;229;165;75mt2os-diag\u001b[38;2;154;163;174m pour un diagnostic réseau" },
+    "break",
+    "colors"
+  ]
+}

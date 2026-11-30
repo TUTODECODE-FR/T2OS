@@ -1,0 +1,33 @@
+# Shell T2OS (chargé par ~/.bashrc). Prompt sur deux lignes, couleurs T2OS, bannière au lancement.
+case $- in *i*) ;; *) return ;; esac
+
+# Caractères de dessin seulement si le terminal est en UTF-8 (sinon losanges « � »)
+case "$(locale charmap 2>/dev/null)" in UTF-8) _T2OS_UTF8=1 ;; *) _T2OS_UTF8=0 ;; esac
+
+_t2os_prompt() {
+	local code=$?
+	local a='\[\e[38;2;229;165;75m\]' c='\[\e[38;2;244;236;223m\]' g='\[\e[38;2;154;163;174m\]' r='\[\e[0m\]'
+	local etat=""
+	[ "$code" -ne 0 ] && etat=" \[\e[38;2;224;108;117m\]✗ $code$r"
+	local qui="\u"
+	[ "$(id -u)" -eq 0 ] && qui='\[\e[38;2;224;108;117m\]\u'
+	if [ "$_T2OS_UTF8" = 1 ]; then
+		PS1="$g╭─$r $a$qui$c@\h$r $g\w$r$etat\n$g╰─$a❯$r "
+	else
+		PS1="$a$qui$c@\h$r $g\w$r$etat\n$a\$$r "
+	fi
+}
+PROMPT_COMMAND=_t2os_prompt
+
+alias ls='ls --color=auto'
+alias ll='ls -lh --color=auto'
+alias la='ls -lha --color=auto'
+alias ip='ip -color=auto'
+alias grep='grep --color=auto'
+alias aide='t2os-outil'
+
+# Bannière une fois par terminal graphique (pas en SSH, pas dans un sous-shell)
+if [ "$_T2OS_UTF8" = 1 ] && [ -z "$SSH_CONNECTION" ] && [ "${SHLVL:-1}" -le 2 ] && [ -n "$DISPLAY" ] && [ -z "$T2OS_BANNIERE" ] && command -v fastfetch >/dev/null; then
+	export T2OS_BANNIERE=1
+	fastfetch
+fi

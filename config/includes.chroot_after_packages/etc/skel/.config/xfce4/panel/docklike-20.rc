@@ -1,0 +1,4 @@
+[user]
+pinned=/usr/share/applications/t2os-documentation.desktop;/usr/share/applications/t2decode.desktop;/usr/share/applications/tdc-studio.desktop;/usr/share/applications/t2c-phantom.desktop;/usr/share/applications/xfce4-terminal.desktop;/usr/share/applications/thunar.desktop;/usr/share/applications/firefox-esr.desktop;/usr/share/applications/org.wireshark.Wireshark.desktop;/usr/share/applications/virt-manager.desktop;
+indicatorStyle=1
+indicatorOrientation=0

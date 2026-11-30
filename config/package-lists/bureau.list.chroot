@@ -8,7 +8,7 @@ thunar-archive-plugin
 mousepad
 ristretto
 lightdm
-lightdm-gtk-greeter
+slick-greeter
 network-manager
 network-manager-gnome
 firefox-esr

@@ -1,0 +1,13 @@
+# Apparence T2OS : thème Orchis sombre, icônes Papirus, curseur Bibata, polices Inter / JetBrains Mono,
+# dock (docklike), bannière de terminal (fastfetch), notifications, son
+orchis-gtk-theme
+papirus-icon-theme
+bibata-cursor-theme
+fonts-inter
+fonts-jetbrains-mono
+xfce4-docklike-plugin
+xfce4-pulseaudio-plugin
+xfce4-power-manager-plugins
+xfce4-notifyd
+pavucontrol
+fastfetch

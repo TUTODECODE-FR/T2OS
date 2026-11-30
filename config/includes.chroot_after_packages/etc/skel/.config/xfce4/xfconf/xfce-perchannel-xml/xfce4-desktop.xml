@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bureau T2OS : pas de raccourcis système encombrants (le fond vient de /usr/share/backgrounds/xfce/xfce-x.svg) -->
+<channel name="xfce4-desktop" version="1.0">
+  <property name="desktop-icons" type="empty">
+    <property name="icon-size" type="uint" value="56"/>
+    <property name="font-size" type="double" value="10"/>
+    <property name="file-icons" type="empty">
+      <property name="show-home" type="bool" value="true"/>
+      <property name="show-filesystem" type="bool" value="false"/>
+      <property name="show-trash" type="bool" value="true"/>
+      <property name="show-removable" type="bool" value="true"/>
+      <property name="show-device-fixed" type="bool" value="false"/>
+      <property name="show-network-remote" type="bool" value="false"/>
+      <property name="show-network-volume" type="bool" value="false"/>
+      <property name="show-unknown" type="bool" value="false"/>
+    </property>
+  </property>
+</channel>

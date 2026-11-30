@@ -24,7 +24,7 @@ construire() { # en root, sur Debian
 	verifier_espace .
 	export DEBIAN_FRONTEND=noninteractive
 	apt-get update -qq
-	apt-get install -y -qq live-build curl ca-certificates imagemagick fonts-dejavu-core dpkg-dev >/dev/null
+	apt-get install -y -qq live-build curl ca-certificates imagemagick fonts-dejavu-core dpkg-dev python3-pil >/dev/null
 	sh scripts/recuperer-applis.sh
 	sh scripts/construire-debs.sh
 	sh scripts/creer-lanceurs-lab.sh

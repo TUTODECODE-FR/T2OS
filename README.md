@@ -20,6 +20,13 @@ sélection d'outils. Les mises à jour de sécurité viennent de Debian (`sudo a
 **Aucune image pfSense n'est fournie** (licence et taille) : la télécharger sur le site de Netgate puis la
 lancer dans virt-manager.
 
+### Bureau
+
+Thème sombre Orchis, icônes Papirus, curseur Bibata, polices Inter et JetBrains Mono ; barre du haut
+(menu T2OS, espaces de travail, horloge, notifications) et dock en bas. Terminal aux couleurs T2OS avec
+bannière fastfetch (logo ASCII) et prompt maison. Fonds d'écran dessinés par programme, sans IA
+(`scripts/generer-fonds.py`) : réseau, hexagones, ondes, topographie, circuit, code, aurore, nuit.
+
 ### Session live
 
 Comme Kali, deux usages :
