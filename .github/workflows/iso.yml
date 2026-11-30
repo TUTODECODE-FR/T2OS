@@ -24,7 +24,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Chaque commit doit être signé (git commit -s)
@@ -41,7 +41,7 @@ jobs:
     name: Vérifications (shellcheck)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: shellcheck
         run: shellcheck -s sh build.sh scripts/*.sh auto/* config/hooks/normal/*
 
@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Libérer de l'espace disque
@@ -70,7 +70,7 @@ jobs:
           DELAI=240 sh scripts/test-qemu.sh --capture
           sudo apt-get install -y -qq imagemagick >/dev/null
           convert sortie/capture-qemu.ppm sortie/capture-qemu.png && rm sortie/capture-qemu.ppm
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: t2os-iso-${{ github.sha }}
           path: sortie/*

@@ -4,7 +4,10 @@ set -e
 SRC=/usr/share/plymouth/themes/spinner
 DST=/usr/share/plymouth/themes/t2os
 LOGO=/usr/share/t2os/plymouth-logo.png
-[ -d "$SRC" ] && [ -f "$LOGO" ] || { echo "T2OS: thème spinner ou logo absent, Plymouth non personnalisé"; exit 0; }
+if [ ! -d "$SRC" ] || [ ! -f "$LOGO" ]; then
+	echo "T2OS: thème spinner ou logo absent, Plymouth non personnalisé"
+	exit 0
+fi
 
 rm -rf "$DST"
 cp -a "$SRC" "$DST"
