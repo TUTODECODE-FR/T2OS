@@ -71,6 +71,19 @@ Résultat : `sortie/t2os-<version>-amd64.iso` et `sortie/SHA256SUMS`.
    Calamares et icônes à partir de `assets/logo.png`.
 3. `lb config` (options dans [`auto/config`](auto/config)) puis `lb build`.
 
+Les applis TUTODECODE sont installées comme de **vrais paquets Debian** (`scripts/construire-debs.sh` →
+`config/packages.chroot/`) : `dpkg -l t2decode`, `apt remove tdc-studio`… fonctionnent. Après `lb build`,
+`scripts/verifier-image.sh` contrôle le système construit (paquets présents, bibliothèques, `t2os-diag`).
+
+### Diagnostic réseau : `t2os-diag`
+
+```bash
+t2os-diag                 # interfaces, routage, passerelle, DNS, Internet, ports, pare-feu
+t2os-diag --hors-ligne    # sans aucun test vers Internet
+```
+
+Le rapport Markdown est écrit dans `~/Documents/diagnostic-reseau-<date>.md` (rien n'est modifié sur la machine).
+
 ### Mettre à jour une appli
 
 Changer le tag dans `applis.conf`, puis :

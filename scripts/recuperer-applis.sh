@@ -1,11 +1,11 @@
 #!/bin/sh
 # Télécharge les applis TUTODECODE listées dans applis.conf, vérifie leurs empreintes
-# (SHA256 épinglé + SHA256SUMS.txt de la release) et les dépose dans l'image :
-#   config/includes.chroot_after_packages/opt/tutodecode/<nom>/
+# (SHA256 épinglé + SHA256SUMS.txt de la release) et les extrait dans telechargements/extrait/<nom>/
+# (scripts/construire-debs.sh en fait ensuite des paquets .deb).
 # Option --afficher-sommes : affiche les SHA256 réels (pour mettre à jour applis.conf).
 set -eu
 cd "$(dirname "$0")/.."
-DEST=config/includes.chroot_after_packages/opt/tutodecode
+DEST=telechargements/extrait
 CACHE=telechargements
 AFFICHER=false
 [ "${1:-}" = "--afficher-sommes" ] && AFFICHER=true

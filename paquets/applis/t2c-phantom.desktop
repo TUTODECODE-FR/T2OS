@@ -2,7 +2,7 @@
 Type=Application
 Name=T2C Phantom
 Comment=Client du réseau pair à pair T2C Phantom (version de test)
-Exec=/opt/tutodecode/t2c-phantom/T2C-Phantom
+Exec=t2c-phantom
 Icon=t2c-phantom
 Terminal=false
 Categories=Network;

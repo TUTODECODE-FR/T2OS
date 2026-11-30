@@ -2,7 +2,7 @@
 Type=Application
 Name=T2DECODE
 Comment=Apprendre les réseaux, Linux et la cybersécurité, hors ligne
-Exec=/opt/tutodecode/t2decode/T2DECODE
+Exec=t2decode
 Icon=t2decode
 Terminal=false
 Categories=Education;Network;

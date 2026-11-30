@@ -24,12 +24,14 @@ construire() { # en root, sur Debian
 	verifier_espace .
 	export DEBIAN_FRONTEND=noninteractive
 	apt-get update -qq
-	apt-get install -y -qq live-build curl ca-certificates imagemagick fonts-dejavu-core >/dev/null
+	apt-get install -y -qq live-build curl ca-certificates imagemagick fonts-dejavu-core dpkg-dev >/dev/null
 	sh scripts/recuperer-applis.sh
+	sh scripts/construire-debs.sh
 	sh scripts/generer-visuels.sh
 	lb clean
 	lb config
 	lb build
+	sh scripts/verifier-image.sh
 	mkdir -p sortie
 	mv t2os-amd64.hybrid.iso "sortie/t2os-$VERSION-amd64.iso"
 	(cd sortie && sha256sum ./*.iso > SHA256SUMS)

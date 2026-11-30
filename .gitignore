@@ -34,3 +34,4 @@ chroot.files
 !/config/hooks/normal/
 /config/hooks/normal/*
 !/config/hooks/normal/*t2os*
+/config/packages.chroot/

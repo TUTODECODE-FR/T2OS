@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: shellcheck
-        run: shellcheck -s sh build.sh scripts/*.sh auto/* config/hooks/normal/*
+        run: shellcheck -s sh build.sh scripts/*.sh auto/* config/hooks/normal/* paquets/t2os-diag/usr/bin/t2os-diag
 
   iso:
     name: Construction de l'ISO

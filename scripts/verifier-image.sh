@@ -1,0 +1,36 @@
+#!/bin/sh
+# Contrôles du système construit (dossier chroot/ de live-build), lancés par build.sh après lb build.
+# shellcheck disable=SC2016  # formats dpkg-query entre apostrophes, voulu
+# Échoue si un paquet T2OS manque, si une appli a une bibliothèque introuvable ou si t2os-diag ne marche pas.
+set -eu
+cd "$(dirname "$0")/.."
+C=chroot
+[ -d "$C/usr" ] || { echo "Pas de chroot/ : lancer après lb build" >&2; exit 1; }
+ECHEC=0
+echec() { echo "ÉCHEC : $1"; ECHEC=1; }
+
+echo "== Paquets T2OS"
+for p in t2decode tdc-studio t2c-phantom t2os-diag; do
+	if chroot "$C" dpkg-query -W -f='${Status} ${Version}\n' "$p" 2>/dev/null | grep -q '^install ok installed'; then
+		echo "ok   $p $(chroot "$C" dpkg-query -W -f='${Version}' "$p")"
+	else
+		echec "paquet $p non installé"
+	fi
+done
+
+echo "== Commandes et bibliothèques"
+for b in t2decode tdc-studio t2c-phantom; do
+	cible=$(chroot "$C" readlink -f "/usr/bin/$b") || { echec "/usr/bin/$b absent"; continue; }
+	manque=$(chroot "$C" ldd "$cible" 2>&1 | grep 'not found' || true)
+	if [ -n "$manque" ]; then echec "$b : $manque"; else echo "ok   $b → $cible"; fi
+done
+
+echo "== t2os-diag (hors ligne, dans le chroot)"
+if chroot "$C" sh -c 'HOME=/tmp t2os-diag --hors-ligne --sortie /tmp/diag.md >/dev/null 2>&1; test -s /tmp/diag.md'; then
+	echo "ok   rapport produit"
+	rm -f "$C/tmp/diag.md"
+else
+	echec "t2os-diag n'a pas produit de rapport"
+fi
+
+[ "$ECHEC" -eq 0 ] && echo "Image vérifiée." || exit 1
