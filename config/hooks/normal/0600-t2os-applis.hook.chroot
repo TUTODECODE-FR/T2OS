@@ -10,8 +10,10 @@ ln -sf "$O/t2decode/T2DECODE" /usr/local/bin/t2decode
 ln -sf "$O/tdc-studio/tdc_sdk" /usr/local/bin/tdc-studio
 ln -sf "$O/t2c-phantom/T2C-Phantom" /usr/local/bin/t2c-phantom
 
-# Échec de la construction si une dépendance dynamique manque
-MANQUE=$(for f in "$O/t2decode/T2DECODE" "$O/t2decode/lib/"*.so "$O/tdc-studio/tdc_sdk" "$O/tdc-studio/lib/"*.so "$O/t2c-phantom/T2C-Phantom"; do
+# Échec de la construction si une dépendance dynamique manque. On contrôle les exécutables
+# (ldd suit les .so qu'ils chargent) : les greffons chargés à la demande, comme libdartjni.so
+# (JNI, inutile sur PC), ne sont pas concernés.
+MANQUE=$(for f in "$O/t2decode/T2DECODE" "$O/tdc-studio/tdc_sdk" "$O/t2c-phantom/T2C-Phantom"; do
 	LD_LIBRARY_PATH="$(dirname "$f")/lib:$(dirname "$f")" ldd "$f" 2>/dev/null | grep 'not found' | sed "s|^|$f: |"
 done)
 if [ -n "$MANQUE" ]; then

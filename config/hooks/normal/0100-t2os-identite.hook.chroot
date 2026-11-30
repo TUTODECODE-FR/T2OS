@@ -4,7 +4,7 @@
 set -e
 
 # os-release détourné proprement (survit aux mises à jour de base-files)
-dpkg-divert --quiet --local --rename --add --divert /usr/lib/os-release.debian /usr/lib/os-release
+dpkg-divert --quiet --local --no-rename --add --divert /usr/lib/os-release.debian /usr/lib/os-release
 cat > /usr/lib/os-release <<'FIN'
 PRETTY_NAME="T2OS 1.0 (base Debian 13 trixie)"
 NAME="T2OS"

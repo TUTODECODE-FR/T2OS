@@ -11,6 +11,7 @@
 *.packages
 *.hybrid.iso.zsync
 build.log
+build.code
 chroot.files
 /config/*
 !/config/package-lists/

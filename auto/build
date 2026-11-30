@@ -1,6 +1,9 @@
 #!/bin/sh
-# Construction complète ; le journal va dans build.log. Le code de sortie est celui de lb build.
+# Construction complète ; le journal va dans build.log. Le code de sortie est celui de lb build
+# (gardé hors de .build/, que live-build peut nettoyer en cas d'échec).
 set -e
-mkdir -p .build
-{ lb build noauto "${@}" 2>&1; echo $? > .build/code-sortie; } | tee build.log
-exit "$(cat .build/code-sortie)"
+rm -f build.code
+{ lb build noauto "${@}" 2>&1; echo $? > build.code; } | tee build.log
+code=$(cat build.code 2>/dev/null || echo 1)
+rm -f build.code
+exit "$code"
