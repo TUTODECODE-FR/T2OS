@@ -33,7 +33,7 @@ if $CAPTURE; then
 	MON=$(mktemp -u)
 	qemu-system-x86_64 "$@" -display none -monitor "unix:$MON,server,nowait" &
 	PID=$!
-	mon() { printf '%s\n' "$@" | nc -U "$MON" >/dev/null 2>&1 || true; }
+	mon() { printf '%s\n' "$@" | timeout 10 nc -N -U "$MON" >/dev/null 2>&1 || true; }
 	sleep "${DELAI:-600}"
 	mon "screendump sortie/capture-qemu.ppm"
 	# Ouvre le terminal (Ctrl+Alt+T dans XFCE), tape « aide » puis capture
@@ -43,7 +43,7 @@ if $CAPTURE; then
 	sleep 8
 	mon "screendump sortie/capture-terminal.ppm"
 	mon "quit"
-	wait "$PID" || true
+	sleep 5; kill "$PID" 2>/dev/null; wait "$PID" || true
 	echo "Captures : sortie/capture-qemu.ppm sortie/capture-terminal.ppm"
 else
 	qemu-system-x86_64 "$@"
