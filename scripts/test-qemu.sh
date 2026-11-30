@@ -3,7 +3,7 @@
 #   sh scripts/test-qemu.sh [fichier.iso] [--uefi] [--capture]
 #   --uefi     démarrage UEFI (OVMF/edk2) au lieu du BIOS
 #   --capture  sans fenêtre : attend DELAI s (défaut 600), enregistre une capture d'écran
-#              dans sortie/capture-qemu.ppm puis arrête la VM (test automatique)
+#              dans sortie/capture-qemu.ppm, ouvre le terminal (capture-terminal.ppm) puis arrête la VM
 set -eu
 cd "$(dirname "$0")/.."
 ISO="" UEFI=false CAPTURE=false
@@ -33,10 +33,18 @@ if $CAPTURE; then
 	MON=$(mktemp -u)
 	qemu-system-x86_64 "$@" -display none -monitor "unix:$MON,server,nowait" &
 	PID=$!
+	mon() { printf '%s\n' "$@" | nc -U "$MON" >/dev/null 2>&1 || true; }
 	sleep "${DELAI:-600}"
-	printf 'screendump sortie/capture-qemu.ppm\nquit\n' | nc -U "$MON" >/dev/null 2>&1 || true
+	mon "screendump sortie/capture-qemu.ppm"
+	# Ouvre le terminal (Ctrl+Alt+T dans XFCE), tape « aide » puis capture
+	mon "sendkey ctrl-alt-t"
+	sleep 20
+	for k in a i d e ret; do mon "sendkey $k"; sleep 1; done
+	sleep 8
+	mon "screendump sortie/capture-terminal.ppm"
+	mon "quit"
 	wait "$PID" || true
-	echo "Capture : sortie/capture-qemu.ppm"
+	echo "Captures : sortie/capture-qemu.ppm sortie/capture-terminal.ppm"
 else
 	qemu-system-x86_64 "$@"
 fi
