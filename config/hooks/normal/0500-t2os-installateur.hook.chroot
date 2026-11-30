@@ -17,7 +17,9 @@ if [ -f "$U" ] && ! grep -q 'name: wireshark' "$U"; then
 fi
 
 # Le lanceur de bureau de l'installateur, en français
-for f in /usr/share/applications/install-debian.desktop /etc/skel/Desktop/install-debian.desktop; do
-	[ -f "$f" ] && sed -i -e 's|^Name=.*|Name=Installer T2OS|' -e 's|^Name\[fr\]=.*|Name[fr]=Installer T2OS|' "$f"
+for f in /usr/share/applications/*install-debian.desktop /etc/skel/Desktop/*install-debian.desktop; do
+	[ -f "$f" ] || continue
+	sed -i -e '/^Name\[/d' -e '/^GenericName\[/d' -e '/^Comment\[/d' \
+		-e 's|^Name=.*|Name=Installer T2OS|' -e 's|^Comment=.*|Comment=Installer T2OS sur le disque|' "$f"
 done
 exit 0

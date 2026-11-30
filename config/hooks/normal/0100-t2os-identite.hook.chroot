@@ -30,3 +30,16 @@ if [ -f "$FOND" ]; then
 		desktop-background "$FOND" 100
 	update-alternatives --set desktop-background "$FOND"
 fi
+
+# XFCE 4.20 n'utilise pas desktop-base : son fond par défaut, codé en dur, est xfce-x.svg.
+# On le détourne et on le remplace par un SVG qui embarque le fond T2OS.
+X=/usr/share/backgrounds/xfce/xfce-x.svg
+if [ -f "$X" ] && [ -f "$FOND" ]; then
+	dpkg-divert --quiet --local --rename --add --divert "$X.xfce" "$X"
+	{
+		printf '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">'
+		printf '<image width="1920" height="1080" href="data:image/png;base64,'
+		base64 -w0 "$FOND"
+		printf '"/></svg>\n'
+	} > "$X"
+fi
