@@ -12,6 +12,8 @@ fi
 rm -rf "$DST"
 cp -a "$SRC" "$DST"
 mv "$DST/spinner.plymouth" "$DST/t2os.plymouth"
+# watermark.png du thème spinner est un lien symbolique (logo Debian) : le remplacer, pas écrire à travers
+rm -f "$DST/watermark.png"
 cp "$LOGO" "$DST/watermark.png"
 sed -i \
 	-e 's|^Name=.*|Name=T2OS|' \

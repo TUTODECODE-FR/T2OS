@@ -37,7 +37,7 @@ echo "== Écran de démarrage (Plymouth)"
 T=$C/usr/share/plymouth/themes/t2os
 if grep -qx "ImageDir=/usr/share/plymouth/themes/t2os" "$T/t2os.plymouth" 2>/dev/null \
 	&& grep -qx "Theme=t2os" "$C/etc/plymouth/plymouthd.conf" 2>/dev/null \
-	&& cmp -s "$T/watermark.png" "$C/usr/share/t2os/plymouth-logo.png"; then
+	&& [ ! -L "$T/watermark.png" ] && cmp -s "$T/watermark.png" "$C/usr/share/t2os/plymouth-logo.png"; then
 	echo "ok   thème t2os, logo T2OS"
 else
 	echec "Plymouth : thème t2os incomplet (logo Debian affiché au démarrage)"
