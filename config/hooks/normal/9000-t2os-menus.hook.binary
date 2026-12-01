@@ -4,7 +4,8 @@
 # Édition live (clé USB) : « T2OS live » ; édition installation : « T2OS installation ».
 set -e
 E=$(cat ../chroot/etc/t2os/edition 2>/dev/null || echo installation)
-[ "$E" = live ] && N="T2OS live" || N="T2OS installation"
+N="T2OS installation"
+if [ "$E" = live ]; then N="T2OS live"; fi
 for f in boot/grub/grub.cfg boot/grub/install_start_gui.cfg isolinux/live.cfg isolinux/menu.cfg; do
 	[ -f "$f" ] || continue
 	sed -i \
