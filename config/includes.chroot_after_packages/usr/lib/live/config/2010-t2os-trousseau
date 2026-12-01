@@ -1,0 +1,22 @@
+#!/bin/sh
+# Session live T2OS : trousseau de clés « login » sans mot de passe, déjà prêt.
+# L'ouverture de session live est automatique (aucun mot de passe saisi), donc rien
+# ne déverrouille le trousseau : la 1re appli qui l'utilise (T2DECODE, libsecret)
+# demanderait « Choose password for new keyring ». Sur le système installé, c'est
+# pam_gnome_keyring qui le déverrouille avec le mot de passe de connexion.
+U=t2os
+# shellcheck disable=SC2046  # découpage en mots voulu
+set -- $(cat /proc/cmdline)
+for p in "$@"; do
+	case "$p" in username=*) U=${p#username=} ;; esac
+done
+H=/home/$U
+[ -d "$H" ] || exit 0
+K=$H/.local/share/keyrings
+[ -f "$K/login.keyring" ] && exit 0
+mkdir -p "$K"
+printf '[keyring]\ndisplay-name=login\nctime=0\nmtime=0\nlock-on-idle=false\nlock-after=false\n' > "$K/login.keyring"
+printf 'login' > "$K/default"
+chown -R "$U:$U" "$H/.local"
+chmod 700 "$K"
+chmod 600 "$K/login.keyring" "$K/default"

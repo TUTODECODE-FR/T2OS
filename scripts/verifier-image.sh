@@ -46,4 +46,11 @@ fi
 echo "== Photo de profil par défaut"
 if cmp -s "$C/etc/skel/.face" "$C/usr/share/t2os/logo-256.png"; then echo "ok   /etc/skel/.face = logo T2OS"; else echec "/etc/skel/.face absent (logo Debian dans le menu)"; fi
 
+echo "== Trousseau de clés"
+if [ -x "$C/usr/lib/live/config/2010-t2os-trousseau" ] && chroot "$C" dpkg-query -W libpam-gnome-keyring >/dev/null 2>&1; then
+	echo "ok   trousseau live sans mot de passe + pam_gnome_keyring"
+else
+	echec "trousseau : script live ou libpam-gnome-keyring absent"
+fi
+
 [ "$ECHEC" -eq 0 ] && echo "Image vérifiée." || exit 1
