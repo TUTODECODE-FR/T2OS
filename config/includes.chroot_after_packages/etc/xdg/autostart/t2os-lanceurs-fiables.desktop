@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=T2OS : raccourcis du bureau fiables
+Exec=/usr/local/lib/t2os/lanceurs-fiables.sh
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-XFCE-Autostart-Override=true
