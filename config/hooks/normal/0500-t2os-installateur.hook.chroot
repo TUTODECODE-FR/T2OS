@@ -16,16 +16,16 @@ if [ -f "$U" ] && ! grep -q 'name: wireshark' "$U"; then
 	sed -i '/^defaultGroups:/a\    - name: wireshark\n      must_exist: false\n      system: true\n    - name: libvirt\n      must_exist: false\n      system: true\n    - name: kvm\n      must_exist: false\n      system: true' "$U"
 fi
 
-# Nom de machine neutre « t2os » (par défaut Calamares y met le prénom de l'utilisateur, visible sur le réseau)
+# Nom de machine neutre « pc » (par défaut Calamares y met le prénom de l'utilisateur, visible sur le réseau)
 if [ -f "$U" ]; then
 	if grep -q '^hostname:' "$U"; then
 		if grep -q '^ *template:' "$U"; then
-			sed -i 's|^\( *\)template:.*|\1template: "t2os"|' "$U"
+			sed -i 's|^\( *\)template:.*|\1template: "pc"|' "$U"
 		else
-			sed -i '/^hostname:/a\    template: "t2os"' "$U"
+			sed -i '/^hostname:/a\    template: "pc"' "$U"
 		fi
 	else
-		printf 'hostname:\n    location: EtcFile\n    writeHostsFile: true\n    template: "t2os"\n' >> "$U"
+		printf 'hostname:\n    location: EtcFile\n    writeHostsFile: true\n    template: "pc"\n' >> "$U"
 	fi
 fi
 

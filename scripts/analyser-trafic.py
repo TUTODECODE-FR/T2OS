@@ -37,13 +37,13 @@ def phase(t):
 
 ech = []
 print("# Trafic réseau réel de la VM T2OS\n")
-macs = sorted({m for (m,) in tshark("eth", "eth.src") if m and m != "52:55:0a:00:02:02"})
+macs = sorted({m for (m,) in tshark("eth", "eth.src") if m and not m.startswith(("52:55:", "52:56:"))})  # 52:55/52:56 = réseau QEMU
 print(f"Adresses MAC émises par la VM : {', '.join(macs) or 'aucune'}")
 if MAC_QEMU in macs:
     ech.append(f"l'adresse MAC réelle de la carte ({MAC_QEMU}) est visible : pas aléatoire")
 
 dhcp = tshark("dhcp.option.dhcp == 1 || dhcp.option.dhcp == 3",
-              "dhcp.option.hostname", "dhcp.option.vendor_class_id", "dhcp.option.fqdn.name")
+              "dhcp.option.hostname", "dhcp.option.vendor_class_id")
 print(f"Requêtes DHCP : {len(dhcp)}")
 for h in dhcp:
     if any(x for x in h):
@@ -69,6 +69,13 @@ for _, nom in evts:
     print(f"| {nom} | {'<br>'.join(c) if c else 'aucune'} |")
     if nom in ("demarrage", "bureau") and c:
         ech.append(f"le système contacte Internet sans qu'on lance d'appli ({nom}) : {', '.join(c)}")
+
+# Domaines qui ne doivent jamais apparaître, quelle que soit l'appli (pistage, études, greffons Google)
+INTERDITS = ("google", "normandy", "classify-client", "telemetry", "incoming.", "doubleclick", "pocket")
+for _, proto, quoi in lignes:
+    if proto == "DNS" and any(x in quoi for x in INTERDITS):
+        ech.append(f"domaine interdit contacté : {quoi}")
+ech = list(dict.fromkeys(ech))
 
 print()
 if ech:

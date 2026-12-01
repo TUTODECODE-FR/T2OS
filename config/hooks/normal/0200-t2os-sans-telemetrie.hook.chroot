@@ -50,3 +50,42 @@ done
 # 8. Journaux système en mémoire seulement : rien n'est gardé sur le disque après l'arrêt.
 mkdir -p /etc/systemd/journald.conf.d
 printf '[Journal]\nStorage=volatile\n' > /etc/systemd/journald.conf.d/90-t2os-vie-privee.conf
+
+# 9. Profil filaire par défaut sans nom de machine dans le DHCP (le réglage global ci-dessus ne
+#    s'applique pas aux profils générés automatiquement : vérifié dans le trafic réel de la VM de test).
+printf '[main]\nno-auto-default=*\n' > /etc/NetworkManager/conf.d/92-t2os-profil-filaire.conf
+mkdir -p /etc/NetworkManager/system-connections
+cat > /etc/NetworkManager/system-connections/filaire.nmconnection <<'CONF'
+[connection]
+id=Filaire
+type=ethernet
+autoconnect=true
+autoconnect-priority=-10
+
+[ethernet]
+cloned-mac-address=random
+
+[ipv4]
+method=auto
+dhcp-send-hostname=false
+dhcp-client-id=mac
+
+[ipv6]
+method=auto
+addr-gen-mode=stable-privacy
+ip6-privacy=2
+dhcp-send-hostname=false
+dhcp-duid=ll
+CONF
+chmod 600 /etc/NetworkManager/system-connections/filaire.nmconnection
+
+# 10. Firefox verrouillé (autoconfig : accepte toutes les préférences, contrairement aux politiques).
+#     Coupe ce que la VM de test a vu partir au lancement : greffons Google (OpenH264/Widevine via
+#     aus5 + dl.google.com), études Normandy, détection de région. Restent les listes de sécurité
+#     (firefox.settings / content-signature : certificats révoqués, extensions malveillantes).
+if [ -d /usr/lib/firefox-esr ]; then
+	mkdir -p /usr/lib/firefox-esr/defaults/pref
+	printf '%s\n' 'pref("general.config.filename", "t2os.cfg");' 'pref("general.config.obscure_value", 0);' 'pref("general.config.sandbox_enabled", true);' \
+		> /usr/lib/firefox-esr/defaults/pref/t2os-autoconfig.js
+	cp /etc/firefox/t2os.cfg /usr/lib/firefox-esr/t2os.cfg
+fi

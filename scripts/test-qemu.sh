@@ -19,9 +19,10 @@ done
 [ -n "$ISO" ] || ISO=$(ls -t sortie/*.iso 2>/dev/null | head -1)
 [ -f "$ISO" ] || { echo "Aucune ISO (lancer d'abord sh build.sh)." >&2; exit 1; }
 
-ACCEL=tcg
-[ -w /dev/kvm ] && ACCEL=kvm
-set -- -m 4096 -smp 2 -accel "$ACCEL" -cdrom "$ISO" -boot d \
+ACCEL=tcg CPU=max
+[ -w /dev/kvm ] && ACCEL=kvm CPU=host
+# Processeur réaliste (x86-64-v2 au moins) : le modèle par défaut de QEMU est plus vieux que tout PC récent
+set -- -m 4096 -smp 2 -accel "$ACCEL" -cpu "$CPU" -cdrom "$ISO" -boot d \
 	-vga std -netdev user,id=n0 -device virtio-net-pci,netdev=n0
 if $UEFI; then
 	for f in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/ovmf/OVMF.fd \
