@@ -1,0 +1,11 @@
+#!/bin/sh
+# Accueil de l'édition installation (session live) : essayer T2OS ou l'installer, comme Ubuntu.
+grep -qw 'boot=live' /proc/cmdline || exit 0
+R=$(zenity --question --title="Bienvenue dans T2OS" --width=460 \
+	--text="<big><b>Bienvenue dans T2OS</b></big>\n\nTu peux l'essayer sans rien changer à cet ordinateur, ou l'installer sur le disque.\nPendant l'installation, tu choisiras les applis : complète, sans les outils du lab, ou minimale." \
+	--ok-label="Installer T2OS" --cancel-label="Essayer T2OS" 2>/dev/null) && R=installer
+[ "$R" = installer ] || exit 0
+# Même commande que l'icône « Installer T2OS »
+for f in /usr/share/applications/*install-debian.desktop; do
+	[ -f "$f" ] && exec gtk-launch "$(basename "$f" .desktop)"
+done

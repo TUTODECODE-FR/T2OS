@@ -5,12 +5,16 @@
 #   --capture  sans fenêtre : attend DELAI s (défaut 600), capture le bureau, lance pour de vrai
 #              chaque appli (capture-<appli>.ppm), le terminal (capture-terminal.ppm), enregistre
 #              tout le trafic réseau (trafic.pcap + chronologie.txt) puis arrête la VM
+#   --usb      démarre l'ISO comme une clé USB (image disque + 4 Go libres) au lieu d'un CD ;
+#              avec --capture : crée la persistance, redémarre et vérifie qu'un fichier est gardé
+#              (capture-persistance.ppm). Automatique pour une ISO de l'édition live.
 set -eu
 cd "$(dirname "$0")/.."
-ISO="" UEFI=false CAPTURE=false
+ISO="" UEFI=false CAPTURE=false USB=false
 for a in "$@"; do
 	case "$a" in
 		--uefi) UEFI=true ;;
+		--usb) USB=true ;;
 		--capture) CAPTURE=true ;;
 		*) ISO=$a ;;
 	esac
@@ -18,11 +22,24 @@ done
 # shellcheck disable=SC2012
 [ -n "$ISO" ] || ISO=$(ls -t sortie/*.iso 2>/dev/null | head -1)
 [ -f "$ISO" ] || { echo "Aucune ISO (lancer d'abord sh build.sh)." >&2; exit 1; }
+case $ISO in *t2os-live-*) USB=true ;; esac
+EDITION=installation
+$USB && EDITION=live
 
 ACCEL=tcg CPU=max
 [ -w /dev/kvm ] && ACCEL=kvm CPU=host
 # Processeur réaliste (x86-64-v2 au moins) : le modèle par défaut de QEMU est plus vieux que tout PC récent
-set -- -m 4096 -smp 2 -accel "$ACCEL" -cpu "$CPU" -cdrom "$ISO" -boot d \
+if $USB; then
+	# « Clé USB » : copie de l'ISO hybride dans une image disque avec de la place libre après
+	CLE=sortie/cle-usb.img
+	cp "$ISO" "$CLE"
+	truncate -s +4G "$CLE"
+	SUPPORT="-drive file=$CLE,format=raw,if=none,id=cle -device qemu-xhci -device usb-storage,drive=cle,bootindex=0"
+else
+	SUPPORT="-cdrom $ISO -boot d"
+fi
+# shellcheck disable=SC2086
+set -- -m 4096 -smp 2 -accel "$ACCEL" -cpu "$CPU" $SUPPORT \
 	-vga std -netdev user,id=n0 -device virtio-net-pci,netdev=n0
 if $UEFI; then
 	for f in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/ovmf/OVMF.fd \
@@ -49,7 +66,7 @@ if $CAPTURE; then
 			c=${s%"${s#?}"}; s=${s#?}
 			case $c in
 				a) k=q ;; q) k=a ;; z) k=w ;; w) k=z ;; m) k=semicolon ;;
-				' ') k=spc ;; -) k=6 ;; '&') k=1 ;; .) k=shift-comma ;;
+				' ') k=spc ;; -) k=6 ;; '&') k=1 ;; .) k=shift-comma ;; ,) k=m ;;
 				[0-9]) k=shift-$c ;;
 				*) k=$c ;;
 			esac
@@ -60,6 +77,11 @@ if $CAPTURE; then
 	sleep "${DELAI:-600}"
 	evt bureau
 	mon "screendump sortie/capture-qemu.ppm"
+	# Édition installation : fenêtre d'accueil « Essayer / Installer » → Essayer (Échap)
+	if [ "$EDITION" = installation ]; then
+		mon "sendkey esc"
+		sleep 3
+	fi
 	# Chaque appli : lancée depuis un terminal (donc dans son bac à sable), réponse aux demandes de
 	# permission, capture d'écran, puis fermée. Touches : ret = « Toujours autoriser », esc = « Refuser ».
 	for ligne in "t2decode esc" "tdc-studio" "t2c-phantom ret" "firefox-esr ret esc esc"; do
@@ -101,6 +123,30 @@ if $CAPTURE; then
 	taper "aide"
 	sleep 8
 	mon "screendump sortie/capture-terminal.ppm"
+	# Édition live : « Garder mes fichiers sur la clé », redémarrage, le fichier doit être encore là
+	if [ "$EDITION" = live ]; then
+		evt persistance
+		mon "sendkey ctrl-alt-t"
+		sleep 15
+		taper "t2os-persistance"
+		sleep 8
+		mon "screendump sortie/capture-persistance-demande.ppm"
+		mon "sendkey ret"
+		sleep 25
+		mon "sendkey ret"
+		sleep 3
+		taper "touch persistance-ok"
+		sleep 2
+		taper "sudo reboot"
+		sleep "${DELAI:-600}"
+		mon "sendkey ctrl-alt-t"
+		sleep 15
+		taper "ls -l persistance-ok"
+		sleep 5
+		taper "lsblk -o name,label,size"
+		sleep 5
+		mon "screendump sortie/capture-persistance.ppm"
+	fi
 	evt fin
 	mon "quit"
 	sleep 5; kill "$PID" 2>/dev/null || true; wait "$PID" || true

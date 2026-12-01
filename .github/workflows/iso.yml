@@ -45,13 +45,18 @@ jobs:
       - name: shellcheck
         run: shellcheck -s sh build.sh scripts/*.sh auto/* config/hooks/normal/* paquets/t2os-diag/usr/bin/t2os-diag config/includes.chroot_after_packages/usr/local/bin/t2os-outil config/includes.chroot_after_packages/usr/local/lib/t2os/*.sh config/includes.chroot_after_packages/usr/lib/live/config/* config/includes.chroot_after_packages/etc/initramfs-tools/hooks/*
         # outils en bash (tableaux) : vérifiés en bash
-      - run: shellcheck config/includes.chroot_after_packages/usr/local/bin/t2os-lancer config/includes.chroot_after_packages/usr/local/bin/t2os-permissions
+      - run: shellcheck config/includes.chroot_after_packages/usr/local/bin/t2os-lancer config/includes.chroot_after_packages/usr/local/bin/t2os-permissions config/includes.chroot_after_packages/usr/local/bin/t2os-persistance && shellcheck -s sh config/includes.chroot_after_packages/usr/local/bin/t2os-bienvenue
 
   iso:
-    name: Construction de l'ISO
+    name: ISO ${{ matrix.edition }}
     needs: verifs
     runs-on: ubuntu-24.04
     timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        # installation : live + installeur (choix des applis) ; live : clé USB avec persistance
+        edition: [installation, live]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -62,11 +67,11 @@ jobs:
           sudo docker image prune -af >/dev/null
           df -h /
       - name: Construire l'ISO (conteneur Debian trixie)
-        run: sh build.sh
+        run: EDITION=${{ matrix.edition }} sh build.sh
       - name: Vérifier les empreintes
         run: cd sortie && sha256sum -c SHA256SUMS && ls -lh
       - name: Test réel dans une VM (démarrage, chaque appli, trafic réseau)
-        timeout-minutes: 30
+        timeout-minutes: 45
         run: |
           sudo apt-get update -qq
           echo "wireshark-common wireshark-common/install-setuid boolean false" | sudo debconf-set-selections
@@ -78,9 +83,11 @@ jobs:
           cat sortie/trafic-reseau.md | tee -a "$GITHUB_STEP_SUMMARY"
           exit $r
       - if: always()
+        run: rm -f sortie/cle-usb.img
+      - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: t2os-iso-${{ github.sha }}
+          name: t2os-${{ matrix.edition }}-${{ github.sha }}
           path: sortie/*
           retention-days: 14
           compression-level: 0

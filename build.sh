@@ -4,11 +4,16 @@
 #   sh build.sh            dans un conteneur Debian trixie (Docker ou Podman) : macOS, CI, tout Linux
 #   sh build.sh --local    directement sur une Debian (root requis, live-build installé ici)
 #
-# Variables : VERSION (défaut : git describe), MOTEUR (docker|podman), ESPACE_MIN_GO (défaut 25).
+# Variables : EDITION (installation | live, défaut installation), VERSION (défaut : git describe),
+#             MOTEUR (docker|podman), ESPACE_MIN_GO (défaut 25).
+#   installation : session live + installeur (comme Ubuntu), choix des applis pendant l'installation
+#   live         : pour clé USB, toutes les applis, fichiers gardés sur la clé (persistance), sans installeur
 set -eu
 cd "$(dirname "$0")"
 VERSION=${VERSION:-$(git describe --tags --always --dirty 2>/dev/null || echo dev)}
 ESPACE_MIN_GO=${ESPACE_MIN_GO:-25}
+EDITION=${EDITION:-installation}
+case $EDITION in installation | live) ;; *) echo "ERREUR : EDITION=installation ou live" >&2; exit 1 ;; esac
 IMAGE=debian:trixie
 
 verifier_espace() {
@@ -20,7 +25,7 @@ verifier_espace() {
 }
 
 construire() { # en root, sur Debian
-	[ "$(id -u)" = 0 ] || exec sudo env VERSION="$VERSION" ESPACE_MIN_GO="$ESPACE_MIN_GO" sh "$0" --local
+	[ "$(id -u)" = 0 ] || exec sudo env VERSION="$VERSION" ESPACE_MIN_GO="$ESPACE_MIN_GO" EDITION="$EDITION" sh "$0" --local
 	verifier_espace .
 	export DEBIAN_FRONTEND=noninteractive
 	apt-get update -qq
@@ -29,14 +34,17 @@ construire() { # en root, sur Debian
 	sh scripts/construire-debs.sh
 	sh scripts/creer-lanceurs-lab.sh
 	sh scripts/generer-visuels.sh
+	# Les hooks lisent l'édition dans /etc/t2os/edition (fichier généré, ignoré par git)
+	mkdir -p config/includes.chroot_after_packages/etc/t2os
+	echo "$EDITION" > config/includes.chroot_after_packages/etc/t2os/edition
 	lb clean
 	lb config
 	lb build
 	sh scripts/verifier-image.sh
 	mkdir -p sortie
-	mv t2os-amd64.hybrid.iso "sortie/t2os-$VERSION-amd64.iso"
+	mv t2os-amd64.hybrid.iso "sortie/t2os-$EDITION-$VERSION-amd64.iso"
 	(cd sortie && sha256sum ./*.iso > SHA256SUMS)
-	echo "ISO : sortie/t2os-$VERSION-amd64.iso"
+	echo "ISO : sortie/t2os-$EDITION-$VERSION-amd64.iso"
 }
 
 if [ "${1:-}" = "--local" ]; then
@@ -73,7 +81,7 @@ fi
 	-v "$PWD:/source:ro" \
 	-v t2os-cache:/cache \
 	-v "$PWD/sortie:/sortie" \
-	-e VERSION="$VERSION" -e ESPACE_MIN_GO="$ESPACE_MIN_GO" \
+	-e VERSION="$VERSION" -e ESPACE_MIN_GO="$ESPACE_MIN_GO" -e EDITION="$EDITION" \
 	"$IMAGE" sh -euc '
 		mkdir /build
 		cd /source

@@ -85,6 +85,18 @@ Comme Kali, deux usages :
 - Vérifié en VM réelle par la CI : `t2os-lancer --essai <appli>` contrôle l'isolement, et le trafic
   enregistré prouve qu'une appli sans permission réseau n'envoie rien.
 
+## Deux éditions
+
+| | **Installation** (`t2os-installation-…iso`) | **Live** (`t2os-live-…iso`) |
+|---|---|---|
+| Usage | Installer T2OS sur le disque, comme Ubuntu | Clé USB à emporter |
+| Au démarrage | Fenêtre « Essayer T2OS / Installer T2OS » | Bureau directement |
+| Applis | Choisies pendant l'installation : complète, sans les outils du lab, ou minimale | Toutes |
+| Fichiers gardés | Sur le disque installé | Sur la clé, après « Garder mes fichiers sur la clé » (partition `T2OS-donnees`, persistance live-boot) |
+
+Construire : `EDITION=installation sh build.sh` ou `EDITION=live sh build.sh`. La CI construit et teste
+les deux (la clé USB est simulée : persistance créée, redémarrage, fichier retrouvé).
+
 ## Construire l'ISO
 
 Prérequis : Docker ou Podman, **25 Go libres** (chroot + cache + ISO d'environ 3 Go).

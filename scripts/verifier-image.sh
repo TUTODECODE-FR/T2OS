@@ -85,4 +85,16 @@ if [ -f "$C/usr/lib/t2os/libhardened_malloc-light.so" ]; then echo "ok   hardene
 if [ -f "$C/etc/sysctl.d/90-t2os-durcissement.conf" ] && [ -f "$C/etc/default/grub.d/90-t2os-durcissement.cfg" ]; then echo "ok   noyau durci (sysctl + options de démarrage)"; else echec "durcissement du noyau absent"; fi
 if chroot "$C" sh -c 'command -v gcc' >/dev/null 2>&1; then echo "info gcc présent (installé par un autre paquet)"; fi
 
+
+E=$(cat "$C/etc/t2os/edition" 2>/dev/null || echo installation)
+echo "== Édition $E"
+if [ "$E" = live ]; then
+	if chroot "$C" dpkg-query -W -f='${Status}' calamares 2>/dev/null | grep -q "ok installed"; then echec "live : Calamares ne doit pas être installé"; else echo "ok   sans installeur"; fi
+	if [ -x "$C/usr/local/bin/t2os-persistance" ] && [ -f "$C/usr/share/applications/t2os-persistance.desktop" ]; then echo "ok   « Garder mes fichiers sur la clé »"; else echec "live : t2os-persistance absent"; fi
+	if grep -q "persistence-label=T2OS-donnees" config/binary 2>/dev/null || grep -rqs "persistence-label=T2OS-donnees" binary/boot binary/isolinux 2>/dev/null; then echo "ok   démarrage avec persistance"; else echec "live : option persistence absente du menu de démarrage"; fi
+else
+	if grep -q 'packagechooser@applis' "$C/etc/calamares/settings.conf" && grep -q 'contextualprocess@applis' "$C/etc/calamares/settings.conf"; then echo "ok   Calamares : choix des applis"; else echec "Calamares : étape Applis absente"; fi
+	if [ -x "$C/usr/local/lib/t2os/retirer-applis.sh" ] && [ -f "$C/etc/xdg/autostart/t2os-bienvenue.desktop" ]; then echo "ok   accueil Essayer / Installer"; else echec "installation : accueil ou retrait d'applis absent"; fi
+fi
+
 [ "$ECHEC" -eq 0 ] && echo "Image vérifiée." || exit 1

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Bienvenue dans T2OS
+Exec=t2os-bienvenue
+OnlyShowIn=XFCE;
+X-XFCE-Autostart-Override=true

@@ -44,7 +44,7 @@ print(f"Adresses MAC émises par la VM : {', '.join(macs) or 'aucune'}")
 if MAC_QEMU in macs:
     ech.append(f"l'adresse MAC réelle de la carte ({MAC_QEMU}) est visible : pas aléatoire")
 
-dhcp = tshark("dhcp.option.dhcp == 1 || dhcp.option.dhcp == 3",
+dhcp = tshark("dhcp",
               "dhcp.option.hostname", "dhcp.option.vendor_class_id")
 print(f"Requêtes DHCP : {len(dhcp)}")
 for h in dhcp:

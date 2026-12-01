@@ -1,0 +1,47 @@
+#!/bin/sh
+# Édition de l'ISO (écrite par build.sh dans /etc/t2os/edition) :
+#   installation : accueil « Essayer / Installer » et choix des applis dans Calamares
+#   live         : clé USB, sans installeur, avec « Garder mes fichiers sur la clé » (persistance)
+set -e
+E=$(cat /etc/t2os/edition 2>/dev/null || echo installation)
+echo "T2OS : édition $E"
+
+if [ "$E" = live ]; then
+	apt-get purge -y calamares calamares-settings-debian || true
+	rm -rf /etc/calamares
+	rm -f /usr/share/applications/*install-debian.desktop /etc/skel/Desktop/*install-debian.desktop \
+		/etc/xdg/autostart/t2os-bienvenue.desktop /usr/local/bin/t2os-bienvenue /usr/local/lib/t2os/retirer-applis.sh
+	exit 0
+fi
+
+# Édition installation
+rm -f /usr/share/applications/t2os-persistance.desktop /usr/local/bin/t2os-persistance
+S=/etc/calamares/settings.conf
+[ -f "$S" ] || { echo "T2OS : $S absent" >&2; exit 1; }
+for m in packagechooser contextualprocess; do
+	find /usr/lib -path "*calamares/modules/$m/module.desc" | grep -q . || { echo "T2OS : module Calamares $m absent" >&2; exit 1; }
+done
+python3 - "$S" <<'PY'
+import re, sys
+p = sys.argv[1]
+lignes = open(p, encoding="utf-8").read().split("\n")
+texte = "\n".join(lignes)
+if "packagechooser@applis" in texte:
+    sys.exit(0)
+inst = ["- id: applis", "  module: packagechooser", "  config: packagechooser-applis.conf",
+        "- id: applis", "  module: contextualprocess", "  config: contextualprocess-applis.conf"]
+i = next((k for k, l in enumerate(lignes) if re.match(r"^instances:\s*(\[\])?\s*$", l)), None)
+if i is None:
+    j = next(k for k, l in enumerate(lignes) if l.startswith("sequence:"))
+    lignes[j:j] = ["instances:"] + inst + [""]
+else:
+    lignes[i] = "instances:"
+    lignes[i + 1:i + 1] = inst
+# Étape « Applis » après « users » dans show, retrait avant « umount » dans exec
+k = next(k for k, l in enumerate(lignes) if re.match(r"^\s*- users\s*$", l))
+lignes.insert(k + 1, lignes[k].replace("users", "packagechooser@applis"))
+k = next(k for k, l in enumerate(lignes) if re.match(r"^\s*- umount\s*$", l))
+lignes.insert(k, lignes[k].replace("umount", "contextualprocess@applis"))
+open(p, "w", encoding="utf-8").write("\n".join(lignes))
+PY
+grep -q 'packagechooser@applis' "$S" && grep -q 'contextualprocess@applis' "$S"

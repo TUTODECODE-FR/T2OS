@@ -1,6 +1,10 @@
 #!/bin/sh
 # Options live-build de T2OS (appelé par `lb config`). Voir lb_config(1).
 set -e
+# Édition live (clé USB) : fichiers gardés sur la clé si une partition « T2OS-donnees » existe
+# (créée par « Garder mes fichiers sur la clé », t2os-persistance)
+PERSIST=""
+[ "$(cat config/includes.chroot_after_packages/etc/t2os/edition 2>/dev/null)" = live ] && PERSIST=" persistence persistence-label=T2OS-donnees"
 
 lb config noauto \
 	--mode debian \
@@ -21,5 +25,5 @@ lb config noauto \
 	--iso-publisher "Association TUTODECODE - https://tutodecode.org" \
 	--iso-volume "T2OS" \
 	--image-name "t2os" \
-	--bootappend-live "boot=live components quiet splash locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris username=t2os user-fullname=T2OS hostname=pc slab_nomerge init_on_alloc=1 init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on vsyscall=none debugfs=off" \
+	--bootappend-live "boot=live components quiet splash locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris username=t2os user-fullname=T2OS hostname=pc slab_nomerge init_on_alloc=1 init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on vsyscall=none debugfs=off$PERSIST" \
 	"${@}"

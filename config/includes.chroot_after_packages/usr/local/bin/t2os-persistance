@@ -1,0 +1,55 @@
+#!/bin/bash
+# Garder mes fichiers sur la clé (édition live de T2OS).
+# Crée, dans la place libre de la clé USB qui a démarré T2OS, une partition « T2OS-donnees »
+# (ext4, fichier persistence.conf « / union ») : au prochain démarrage, fichiers, réglages et
+# applis installées sont gardés. Rien n'est effacé : seule la place libre après T2OS est utilisée.
+set -eu
+LABEL=T2OS-donnees
+
+dire() { zenity --info --title="Garder mes fichiers" --width=420 --text="$1" 2>/dev/null || echo "$1"; }
+erreur() { zenity --error --title="Garder mes fichiers" --width=420 --text="$1" 2>/dev/null || echo "ERREUR : $1" >&2; exit 1; }
+
+grep -qw 'boot=live' /proc/cmdline || erreur "Uniquement depuis la clé USB T2OS (session live)."
+if blkid -L "$LABEL" >/dev/null 2>&1; then
+	dire "C'est déjà fait : la partition <b>$LABEL</b> existe. Tes fichiers sont gardés sur la clé."
+	exit 0
+fi
+
+# Disque qui a démarré T2OS
+SRC=$(findmnt -no SOURCE /run/live/medium 2>/dev/null || true)
+[ -n "$SRC" ] || erreur "Support de démarrage introuvable."
+# ISO hybride : monté depuis le disque entier (/dev/sdX) ou depuis sa première partition
+if [ "$(lsblk -dno TYPE "$SRC" 2>/dev/null)" = disk ]; then
+	DISQUE=$SRC
+else
+	DISQUE=/dev/$(lsblk -no PKNAME "$SRC" 2>/dev/null | head -n 1)
+fi
+[ -b "$DISQUE" ] && [ "$DISQUE" != /dev/ ] || erreur "Support de démarrage introuvable : il faut une clé USB."
+[ "$(lsblk -dno RM "$DISQUE" | xargs)" = 1 ] || [ "$(lsblk -dno TRAN "$DISQUE" | xargs)" = usb ] || erreur "T2OS n'a pas démarré depuis une clé USB ($DISQUE)."
+case $(lsblk -dno TYPE "$DISQUE") in disk) ;; *) erreur "Support non pris en charge ($DISQUE)." ;; esac
+
+# Place libre après la dernière partition (en secteurs de 512 octets)
+TAILLE=$(sudo blockdev --getsz "$DISQUE")
+FIN=$(sudo sfdisk -l -o End "$DISQUE" 2>/dev/null | awk '/^ *[0-9]+ *$/ { if ($1 > m) m = $1 } END { print m + 0 }')
+DEBUT=$(( (FIN / 2048 + 1) * 2048 ))
+LIBRE_MO=$(( (TAILLE - DEBUT) / 2048 ))
+[ "$LIBRE_MO" -ge 1024 ] || erreur "Pas assez de place libre sur la clé ($LIBRE_MO Mo, il faut au moins 1 Go)."
+
+MODELE=$(lsblk -dno VENDOR,MODEL "$DISQUE" | xargs)
+zenity --question --title="Garder mes fichiers" --width=460 \
+	--text="T2OS va créer une partition de <b>$((LIBRE_MO / 1024)) Go</b> dans la place libre de la clé <b>$DISQUE</b> ($MODELE).\n\nT2OS lui-même n'est pas modifié et rien n'est effacé.\nAu prochain démarrage, tes fichiers et réglages seront gardés." \
+	--ok-label="Créer" --cancel-label="Annuler" 2>/dev/null || exit 0
+
+# Partition ajoutée dans la place libre, puis formatée
+echo "$DEBUT,,L" | sudo sfdisk --append --no-reread "$DISQUE"
+sudo partx -u "$DISQUE" 2>/dev/null || sudo partprobe "$DISQUE" 2>/dev/null || true
+sleep 2
+PART=$(lsblk -lnpo NAME,TYPE "$DISQUE" | awk '$2 == "part" { p = $1 } END { print p }')
+[ -b "$PART" ] || erreur "Partition créée mais introuvable : redémarre puis relance."
+sudo mkfs.ext4 -q -F -L "$LABEL" "$PART"
+M=$(mktemp -d)
+sudo mount "$PART" "$M"
+echo "/ union" | sudo tee "$M/persistence.conf" >/dev/null
+sudo umount "$M"
+rmdir "$M"
+dire "C'est prêt. <b>Redémarre</b> sur la clé : à partir de là, tes fichiers et réglages sont gardés."

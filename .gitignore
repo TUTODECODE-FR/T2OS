@@ -36,3 +36,5 @@ chroot.files
 !/config/hooks/normal/*t2os*
 /config/packages.chroot/
 /config/includes.chroot_after_packages/usr/share/applications/t2os-lab-*.desktop
+# Édition construite (écrite par build.sh)
+/config/includes.chroot_after_packages/etc/t2os/edition

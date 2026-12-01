@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Garder mes fichiers sur la clé
+Comment=Créer une partition pour garder fichiers et réglages d'un démarrage à l'autre
+Exec=t2os-persistance
+Icon=drive-removable-media
+Categories=System;
