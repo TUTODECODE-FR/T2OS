@@ -29,13 +29,13 @@ cp "$I/usr/share/backgrounds/t2os/t2os-reseau.png" "$I/usr/share/backgrounds/t2o
 $IM -size 800x600 xc:"$NUIT" \
 	\( "$T/clair.png" -resize 190x190 \) -gravity north -geometry +0+40 -composite \
 	-font "$GRAS" -pointsize 44 -fill "$CLAIR" -annotate +0+240 'T2OS' \
-	"$B/grub-pc/splash.png"
+	-alpha off -depth 8 "PNG24:$B/grub-pc/splash.png"  # GRUB lit mal le PNG 16 bits RGBA (franges de couleur)
 
 # ISOLINUX (640x480 : le menu commence vers 192 px)
 $IM -size 640x480 xc:"$NUIT" \
 	\( "$T/clair.png" -resize 110x110 \) -gravity north -geometry +0+12 -composite \
 	-font "$GRAS" -pointsize 30 -fill "$CLAIR" -annotate +0+128 'T2OS' \
-	-type TrueColor "$B/syslinux_common/splash.png"
+	-alpha off -depth 8 "PNG24:$B/syslinux_common/splash.png"
 
 # Plymouth : logo clair + nom sur fond transparent (fond du thème = $NUIT)
 $IM -size 320x340 xc:none \
