@@ -105,4 +105,10 @@ for p in systemd-resolved webext-ublock-origin-firefox torbrowser-launcher; do
 done
 if [ -x "$C/usr/local/bin/torbrowser-launcher" ] && [ -f "$C/etc/t2os/applis/torbrowser.conf" ]; then echo "ok   Tor Browser dans son bac à sable"; else echec "Tor Browser : lanceur isolé absent"; fi
 
+
+echo "== Menus de démarrage"
+N="T2OS installation"; [ "$E" = live ] && N="T2OS live"
+if grep -q "$N" binary/boot/grub/grub.cfg 2>/dev/null && ! grep -q "Live system" binary/boot/grub/grub.cfg; then echo "ok   GRUB : « $N »"; else echec "GRUB : libellé « $N » absent"; fi
+if [ ! -f binary/isolinux/live.cfg ] || ! grep -q "Live system" binary/isolinux/live.cfg; then echo "ok   ISOLINUX : sans « Live system »"; else echec "ISOLINUX : « Live system » encore affiché"; fi
+
 [ "$ECHEC" -eq 0 ] && echo "Image vérifiée." || exit 1
