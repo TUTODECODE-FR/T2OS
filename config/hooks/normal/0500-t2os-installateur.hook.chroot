@@ -6,7 +6,7 @@ set -e
 B=/etc/calamares/branding
 # Reprend les fichiers annexes du thème Debian (icônes) sans écraser les nôtres (show.qml…).
 cp -an "$B/debian/." "$B/t2os/"
-cp /usr/share/t2os/logo-256.png "$B/t2os/logo.png"
+cp /usr/share/t2os/calamares-logo.png "$B/t2os/logo.png"
 cp /usr/share/t2os/calamares-bienvenue.png "$B/t2os/bienvenue.png"
 sed -i 's|^branding:.*|branding: t2os|' /etc/calamares/settings.conf
 

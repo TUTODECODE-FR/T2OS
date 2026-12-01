@@ -3,7 +3,8 @@
 
 Usage : python3 generer-fonds.py <logo.png> <dossier de sortie>
 Produit des fonds 1920x1080 (et 3840x2160 pour le premier) :
-  t2os-reseau.png      réseau de nœuds reliés, lueurs ambrées, logo en grand
+  t2os-fond.png        réseau de nœuds reliés, sans logo (fond par défaut)
+  t2os-reseau.png      le même avec le logo
   t2os-hexagones.png   nid d'abeilles qui s'estompe, quelques cellules allumées
   t2os-ondes.png       hexagones concentriques autour du logo
   t2os-nuit.png        sobre : logo seul sur fond nuit
@@ -70,7 +71,7 @@ def lueur(img, calque, rayon, force=1.0):
     return ImageChops.add(ImageChops.add(img, flou), calque)
 
 
-def fond_reseau(logo, w, h, graine=7):
+def fond_reseau(logo, w, h, graine=7, avec_logo=True):
     rnd = random.Random(graine)
     img = degrade(w, h, NUIT_CHAUDE, NUIT)
     W, H = w * SS, h * SS
@@ -99,8 +100,9 @@ def fond_reseau(logo, w, h, graine=7):
     noeuds = noeuds.resize((w, h), Image.LANCZOS)
     img = ImageChops.add(img, lignes)
     img = lueur(img, noeuds, 6 * w / 1920, 1.3)
-    t = int(h * 0.42)
-    coller_logo(img, logo, t, (w * 0.64, h * 0.47), CREME, lueur=int(18 * w / 1920))
+    if avec_logo:
+        t = int(h * 0.42)
+        coller_logo(img, logo, t, (w * 0.64, h * 0.47), CREME, lueur=int(18 * w / 1920))
     return img
 
 
@@ -279,6 +281,9 @@ def main():
     sortie = sys.argv[2].rstrip("/")
     police = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
     w, h = 1920, 1080
+    # Fond par défaut : le réseau seul, sans logo (les autres fonds, avec logo, restent au choix)
+    fond_reseau(logo, w, h, avec_logo=False).save(f"{sortie}/t2os-fond.png", optimize=True)
+    fond_reseau(logo, 3840, 2160, avec_logo=False).save(f"{sortie}/t2os-fond-4k.png", optimize=True)
     fond_reseau(logo, w, h).save(f"{sortie}/t2os-reseau.png", optimize=True)
     fond_reseau(logo, 3840, 2160).save(f"{sortie}/t2os-reseau-4k.png", optimize=True)
     fond_hexagones(logo, w, h).save(f"{sortie}/t2os-hexagones.png", optimize=True)

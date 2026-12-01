@@ -2,7 +2,7 @@
 ---
 componentName:  t2os
 welcomeStyleCalamares: false
-welcomeExpandingLogo: true
+welcomeExpandingLogo: false
 windowExpanding: normal
 windowSize: 800px,520px
 windowPlacement: center

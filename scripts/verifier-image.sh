@@ -94,6 +94,7 @@ if [ "$E" = live ]; then
 	if grep -q "persistence-label=T2OS-donnees" config/binary 2>/dev/null || grep -rqs "persistence-label=T2OS-donnees" binary/boot binary/isolinux 2>/dev/null; then echo "ok   démarrage avec persistance"; else echec "live : option persistence absente du menu de démarrage"; fi
 else
 	if grep -q 'packagechooser@applis' "$C/etc/calamares/settings.conf" && grep -q 'contextualprocess@applis' "$C/etc/calamares/settings.conf"; then echo "ok   Calamares : choix des applis"; else echec "Calamares : étape Applis absente"; fi
+	if [ -f "$C/usr/share/t2os/applis-complete.png" ] && [ -f "$C/usr/share/t2os/applis-minimale.png" ] && [ -f "$C/usr/share/t2os/calamares-logo.png" ]; then echo "ok   Calamares : images des choix d'applis"; else echec "Calamares : images des choix d'applis absentes"; fi
 	if [ -x "$C/usr/local/lib/t2os/retirer-applis.sh" ] && [ -f "$C/etc/xdg/autostart/t2os-bienvenue.desktop" ]; then echo "ok   accueil Essayer / Installer"; else echec "installation : accueil ou retrait d'applis absent"; fi
 fi
 
