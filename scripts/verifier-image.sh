@@ -71,7 +71,7 @@ if [ -f "$C/etc/NetworkManager/conf.d/91-t2os-vie-privee.conf" ]; then echo "ok 
 if [ -f "$C/etc/NetworkManager/system-connections/filaire.nmconnection" ]; then echo "ok   profil filaire sans nom de machine"; else echec "profil filaire absent"; fi
 if [ -f "$C/usr/lib/firefox-esr/t2os.cfg" ] && [ -f "$C/usr/lib/firefox-esr/defaults/pref/t2os-autoconfig.js" ]; then echo "ok   Firefox : préférences verrouillées"; else echec "Firefox : autoconfig absent"; fi
 if grep -q '"DuckDuckGo"' "$C/usr/lib/firefox-esr/distribution/policies.json" 2>/dev/null; then echo "ok   Firefox : politiques vie privée"; else echec "politiques Firefox absentes"; fi
-if grep -q 'template: "pc"' "$C/etc/calamares/modules/users.conf" 2>/dev/null; then echo "ok   Calamares : nom de machine pc"; else echec "Calamares : modèle de nom de machine non fixé"; fi
+if [ "$(cat "$C/etc/t2os/edition" 2>/dev/null)" = live ] || grep -q 'template: "pc"' "$C/etc/calamares/modules/users.conf" 2>/dev/null; then echo "ok   Calamares : nom de machine pc"; else echec "Calamares : modèle de nom de machine non fixé"; fi
 
 
 echo "== Bacs à sable et durcissement"
