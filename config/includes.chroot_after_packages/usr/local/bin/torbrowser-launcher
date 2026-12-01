@@ -1,0 +1,3 @@
+#!/bin/sh
+# T2OS : Tor Browser tourne dans son bac à sable (voir /etc/t2os/applis/torbrowser.conf)
+exec /usr/local/bin/t2os-lancer torbrowser "$@"

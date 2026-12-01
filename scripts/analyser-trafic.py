@@ -74,6 +74,11 @@ for _, nom in evts:
     if nom in SANS_RESEAU and c:
         ech.append(f"{nom} n'a pas la permission réseau mais a parlé à Internet : {', '.join(c)}")
 
+# DNS chiffré partout (systemd-resolved en DNS-over-TLS, Firefox en DoH) : aucune requête DNS en clair
+clair = [q for _, proto, q in lignes if proto == "DNS"]
+if clair:
+    ech.append(f"requêtes DNS en clair (le fournisseur d'accès les verrait) : {', '.join(sorted(set(clair))[:10])}")
+
 # Domaines qui ne doivent jamais apparaître, quelle que soit l'appli (pistage, études, greffons Google)
 INTERDITS = ("google", "normandy", "classify-client", "telemetry", "incoming.", "doubleclick", "pocket")
 for _, proto, quoi in lignes:

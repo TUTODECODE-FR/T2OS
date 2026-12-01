@@ -89,3 +89,7 @@ if [ -d /usr/lib/firefox-esr ]; then
 		> /usr/lib/firefox-esr/defaults/pref/t2os-autoconfig.js
 	cp /etc/firefox/t2os.cfg /usr/lib/firefox-esr/t2os.cfg
 fi
+
+# 11. DNS chiffré : systemd-resolved (DNS-over-TLS Quad9) ; resolv.conf remis à chaque démarrage
+#     (live-build réécrit /etc/resolv.conf à la fin de la construction)
+systemctl enable systemd-resolved.service t2os-dns-lien.service 2>/dev/null || true

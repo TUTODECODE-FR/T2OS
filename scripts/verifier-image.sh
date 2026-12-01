@@ -97,4 +97,12 @@ else
 	if [ -x "$C/usr/local/lib/t2os/retirer-applis.sh" ] && [ -f "$C/etc/xdg/autostart/t2os-bienvenue.desktop" ]; then echo "ok   accueil Essayer / Installer"; else echec "installation : accueil ou retrait d'applis absent"; fi
 fi
 
+
+echo "== DNS chiffré, Tor, bloqueur"
+if [ -f "$C/etc/systemd/resolved.conf.d/90-t2os-dns-chiffre.conf" ] && [ -e "$C/etc/systemd/system/sysinit.target.wants/t2os-dns-lien.service" ]; then echo "ok   DNS chiffré (DoT Quad9)"; else echec "DNS chiffré non configuré"; fi
+for p in systemd-resolved webext-ublock-origin-firefox torbrowser-launcher; do
+	if chroot "$C" dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed"; then echo "ok   $p"; else echec "$p non installé"; fi
+done
+if [ -x "$C/usr/local/bin/torbrowser-launcher" ] && [ -f "$C/etc/t2os/applis/torbrowser.conf" ]; then echo "ok   Tor Browser dans son bac à sable"; else echec "Tor Browser : lanceur isolé absent"; fi
+
 [ "$ECHEC" -eq 0 ] && echo "Image vérifiée." || exit 1

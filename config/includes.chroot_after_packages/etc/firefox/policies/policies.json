@@ -156,6 +156,22 @@
         "Value": true,
         "Status": "default"
       }
+    },
+    "SanitizeOnShutdown": {
+      "Cache": true,
+      "Cookies": true,
+      "History": true,
+      "Sessions": true,
+      "SiteSettings": false,
+      "FormData": true,
+      "Downloads": true,
+      "Locked": false
+    },
+    "DNSOverHTTPS": {
+      "Enabled": true,
+      "ProviderURL": "https://dns.quad9.net/dns-query",
+      "Fallback": false,
+      "Locked": true
     }
   }
 }

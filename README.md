@@ -60,6 +60,12 @@ Comme Kali, deux usages :
   Google, ni notifications push (Firefox reste un navigateur : il contacte les sites qu'on visite).
 - Ni la marque du PC ni l'identifiant fixe de la machine ne sortent : MAC aléatoire, identifiant DHCP tiré
   de cette MAC, aucun nom de machine envoyé.
+- **DNS chiffré partout** : systemd-resolved en DNS-over-TLS vers Quad9, Firefox en DNS-over-HTTPS sans repli
+  en clair, avec ECH (nom du site chiffré dans la connexion quand le site le permet) : le fournisseur
+  d'accès ne voit plus les sites demandés. Réseau qui bloque le DNS chiffré : `t2os-dns fai` (retour :
+  `t2os-dns chiffre`). La CI échoue si une seule requête DNS en clair sort de la VM.
+- **Firefox** : uBlock Origin installé ; cookies, historique et cache effacés à la fermeture.
+- **Tor Browser** (dans son bac à sable) pour cacher son adresse IP : téléchargé et vérifié au premier lancement.
 - Journaux système en mémoire seulement (rien gardé sur le disque après l'arrêt).
 - **Vérifié pour de vrai** en CI : l'ISO démarre dans une VM QEMU, chaque appli y est lancée, tout le trafic
   réseau est enregistré et analysé (`scripts/analyser-trafic.py`) ; la CI échoue si le système contacte
