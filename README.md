@@ -54,7 +54,8 @@ Comme Kali, deux usages :
   masqués) ni de géolocalisation (geoclue masqué). Nom de machine proposé à l'installation : `t2os`, sans prénom.
 - Pas d'historique des fichiers récents (GTK, menu Whisker).
 - Firefox : télémétrie, études, Pocket, suggestions et compte Firefox désactivés ; protection renforcée
-  contre le pistage et l'empreinte du navigateur (resistFingerprinting, WebGL coupé, WebRTC sans IP locale),
+  contre le pistage et l'empreinte du navigateur (fingerprintingProtection : les sites gardent le thème
+  clair/sombre du système ; WebGL coupé, WebRTC sans IP locale),
   HTTPS uniquement, DuckDuckGo par défaut, ni géolocalisation, ni préchargement, ni navigation sécurisée
   Google, ni notifications push (Firefox reste un navigateur : il contacte les sites qu'on visite).
 - Ni la marque du PC ni l'identifiant fixe de la machine ne sortent : MAC aléatoire, identifiant DHCP tiré

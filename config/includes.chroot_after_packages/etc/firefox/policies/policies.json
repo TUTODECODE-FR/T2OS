@@ -144,19 +144,15 @@
         "Value": false,
         "Status": "default"
       },
-      "privacy.resistFingerprinting": {
-        "Value": true,
-        "Status": "default"
-      },
-      "privacy.spoof_english": {
-        "Value": 1,
-        "Status": "default"
-      },
       "privacy.globalprivacycontrol.enabled": {
         "Value": true,
         "Status": "default"
       },
       "webgl.disabled": {
+        "Value": true,
+        "Status": "default"
+      },
+      "privacy.fingerprintingProtection": {
         "Value": true,
         "Status": "default"
       }

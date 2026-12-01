@@ -5,30 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Documentation T2OS</title>
 <style>
-  :root { --nuit: #14181F; --carte: #1C222C; --creme: #F4ECDF; --gris: #9AA3AE; --ambre: #E5A54B; --ligne: #2A313C; }
+  /* Mêmes couleurs et polices que tutodecode.org (assets/site.css) : clair ou sombre selon le système */
+  @font-face { font-family: Aileron; src: url(fonts/Aileron-Regular.woff2) format("woff2"); font-weight: 400; }
+  @font-face { font-family: Aileron; src: url(fonts/Aileron-Bold.woff2) format("woff2"); font-weight: 700; }
+  @font-face { font-family: Aileron; src: url(fonts/Aileron-Black.woff2) format("woff2"); font-weight: 900; }
+  :root { --fond: #f5ebda; --fond-2: #efe2cc; --carte: #fffaf2; --texte: #16140f; --doux: #5b5446;
+    --trait: #d9cbb2; --accent: #16140f; --lien: #1d4ed8; --rayon: 14px;
+    --ombre: 0 1px 2px rgba(22,20,15,.06), 0 8px 24px rgba(22,20,15,.06); }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #121110; --fond-2: #1b1a17; --carte: #1f1d1a; --texte: #f0e6d4; --doux: #b3a993;
+      --trait: #34302a; --accent: #f5ebda; --lien: #93b4ff;
+      --ombre: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); }
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--nuit); color: var(--creme); font: 16px/1.6 "Inter", "DejaVu Sans", sans-serif; }
-  main { max-width: 920px; margin: 0 auto; padding: 40px 20px 80px; }
-  header { display: flex; align-items: center; gap: 18px; margin-bottom: 28px; }
-  header img { width: 72px; height: 72px; }
-  h1 { margin: 0; font-size: 34px; letter-spacing: .02em; }
-  h2 { margin-top: 44px; padding-bottom: 6px; border-bottom: 1px solid var(--ligne); font-size: 22px; }
-  h3 { margin: 0 0 6px; font-size: 17px; color: var(--ambre); }
-  p, li { color: var(--creme); }
-  .sous { color: var(--gris); margin: 4px 0 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fond); color: var(--texte);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 20px 80px; }
+  header { display: flex; align-items: center; gap: 18px; margin-bottom: 28px; flex-wrap: wrap; }
+  header img { width: 72px; height: 72px; border-radius: 14px; }
+  h1, h2, h3 { font-family: Aileron, system-ui, sans-serif; line-height: 1.2; }
+  h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 900; letter-spacing: -.01em; }
+  h2 { margin: 56px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--trait);
+    font-size: clamp(1.5rem, 3.2vw, 2.1rem); font-weight: 900; }
+  h3 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 700; }
+  .sous { color: var(--doux); margin: 4px 0 0; font-size: 1.1rem; }
   nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
-  nav a { padding: 6px 12px; border: 1px solid var(--ligne); border-radius: 999px; color: var(--creme); text-decoration: none; font-size: 14px; }
-  nav a:hover { border-color: var(--ambre); color: var(--ambre); }
-  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-  .carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: 12px; padding: 16px 18px; }
-  code, pre { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 14px; }
-  code { background: #232A35; padding: 1px 6px; border-radius: 5px; }
-  pre { background: #0F1218; border: 1px solid var(--ligne); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+  nav a { padding: 6px 14px; border: 1px solid var(--trait); border-radius: 10px; color: var(--texte);
+    text-decoration: none; font-size: .95rem; font-weight: 700; }
+  nav a:hover { background: var(--accent); color: var(--fond); border-color: var(--accent); }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon);
+    padding: 18px 20px; box-shadow: var(--ombre); }
+  code, kbd, pre { font-family: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: .9em; }
+  code { background: var(--fond-2); border: 1px solid var(--trait); border-radius: 6px; padding: 1px 6px; word-break: break-word; }
+  pre { background: var(--fond-2); border: 1px solid var(--trait); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+  pre code { border: 0; padding: 0; background: none; }
+  .tableau { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
-  td, th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--ligne); vertical-align: top; }
-  th { color: var(--gris); font-weight: 600; font-size: 14px; }
-  .note { border-left: 3px solid var(--ambre); padding: 8px 14px; background: var(--carte); border-radius: 0 8px 8px 0; }
-  a { color: var(--ambre); }
+  td, th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--trait); vertical-align: top; }
+  th { font-family: Aileron, sans-serif; color: var(--doux); }
+  .note { border-left: 3px solid var(--accent); padding: 10px 16px; background: var(--fond-2); border-radius: 0 10px 10px 0; }
+  a { color: var(--lien); }
+  @media (max-width: 600px) { main { padding: 24px 16px 60px; } td, th { padding: 8px 6px; } }
 </style>
 </head>
 <body>
@@ -59,7 +78,7 @@
 </div>
 
 <h2 id="lab">Outils du lab</h2>
-<table>
+<div class="tableau"><table>
   <tr><th>Besoin</th><th>Outils</th><th>Pour commencer</th></tr>
   <tr><td>Voir les machines et services d'un réseau</td><td>nmap</td><td><code>nmap -sn 192.168.1.0/24</code></td></tr>
   <tr><td>Capturer et analyser du trafic</td><td>Wireshark, tshark, tcpdump</td><td><code>sudo tcpdump -i eth0 -n</code></td></tr>
@@ -69,7 +88,7 @@
   <tr><td>Administrer à distance</td><td>OpenSSH</td><td><code>ssh utilisateur@hôte</code></td></tr>
   <tr><td>Tester une connexion</td><td>netcat, curl, traceroute, mtr</td><td><code>nc -zv hôte 22</code></td></tr>
   <tr><td>Versionner ses scripts</td><td>git</td><td><code>git init</code></td></tr>
-</table>
+</table></div>
 <p class="note">Les serveurs SSH et DNS sont installés mais <strong>arrêtés</strong> : le mot de passe de la session live est public. Démarrez-les à la demande (<code>sudo systemctl start ssh</code>).</p>
 
 <h2 id="parcours">Parcours : capturer → diagnostiquer → documenter</h2>
