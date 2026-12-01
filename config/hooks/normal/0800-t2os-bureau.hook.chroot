@@ -4,6 +4,11 @@ set -e
 grep -q '/etc/t2os/bashrc' /etc/skel/.bashrc || printf '\n# Shell T2OS\n[ -f /etc/t2os/bashrc ] && . /etc/t2os/bashrc\n' >> /etc/skel/.bashrc
 # Logo de l'écran de connexion (slick-greeter)
 [ -f /usr/share/t2os/plymouth-logo.png ] && cp /usr/share/t2os/plymouth-logo.png /usr/share/t2os/logo-connexion.png
+# Photo de profil par défaut (menu Whisker, écran de connexion) : logo T2OS au lieu du logo Debian de Papirus
+if [ -f /usr/share/t2os/logo-256.png ]; then
+	cp /usr/share/t2os/logo-256.png /etc/skel/.face
+	ln -sf .face /etc/skel/.face.icon
+fi
 # Thème GTK par défaut aussi pour les applis lancées hors session XFCE (root, greeter)
 mkdir -p /etc/gtk-3.0
 printf '[Settings]\ngtk-theme-name=Orchis-Dark\ngtk-icon-theme-name=Papirus-Dark\ngtk-cursor-theme-name=Bibata-Modern-Classic\ngtk-font-name=Inter 10\ngtk-application-prefer-dark-theme=1\n' > /etc/gtk-3.0/settings.ini

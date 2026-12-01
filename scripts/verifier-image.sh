@@ -43,4 +43,7 @@ else
 	echec "Plymouth : thème t2os incomplet (logo Debian affiché au démarrage)"
 fi
 
+echo "== Photo de profil par défaut"
+if cmp -s "$C/etc/skel/.face" "$C/usr/share/t2os/logo-256.png"; then echo "ok   /etc/skel/.face = logo T2OS"; else echec "/etc/skel/.face absent (logo Debian dans le menu)"; fi
+
 [ "$ECHEC" -eq 0 ] && echo "Image vérifiée." || exit 1
