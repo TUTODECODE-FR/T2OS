@@ -135,13 +135,23 @@ if $CAPTURE; then
 		sleep 25
 		mon "sendkey ret"
 		sleep 3
+		taper "sudo reboot"
+		sleep "${DELAI:-600}"
+		# 2e démarrage : la persistance est active, on y écrit un fichier témoin
+		mon "sendkey ctrl-alt-t"
+		sleep 15
 		taper "touch persistance-ok"
+		sleep 2
+		taper "sync"
 		sleep 2
 		taper "sudo reboot"
 		sleep "${DELAI:-600}"
+		# 3e démarrage : le fichier doit être là
 		mon "sendkey ctrl-alt-t"
 		sleep 15
 		taper "ls -l persistance-ok"
+		sleep 5
+		taper "findmnt -no source,target /run/live/persistence/sda3"
 		sleep 5
 		taper "lsblk -o name,label,size"
 		sleep 5

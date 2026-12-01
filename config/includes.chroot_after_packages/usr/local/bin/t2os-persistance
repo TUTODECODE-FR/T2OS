@@ -37,7 +37,7 @@ LIBRE_MO=$(( (TAILLE - DEBUT) / 2048 ))
 
 MODELE=$(lsblk -dno VENDOR,MODEL "$DISQUE" | xargs)
 zenity --question --title="Garder mes fichiers" --width=460 \
-	--text="T2OS va créer une partition de <b>$((LIBRE_MO / 1024)) Go</b> dans la place libre de la clé <b>$DISQUE</b> ($MODELE).\n\nT2OS lui-même n'est pas modifié et rien n'est effacé.\nAu prochain démarrage, tes fichiers et réglages seront gardés." \
+	--text="T2OS va créer une partition de <b>$(awk "BEGIN { printf \"%.1f\", $LIBRE_MO / 1024 }") Go</b> dans la place libre de la clé <b>$DISQUE</b> ($MODELE).\n\nT2OS lui-même n'est pas modifié et rien n'est effacé.\nAu prochain démarrage, tes fichiers et réglages seront gardés." \
 	--ok-label="Créer" --cancel-label="Annuler" 2>/dev/null || exit 0
 
 # Partition ajoutée dans la place libre, puis formatée

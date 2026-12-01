@@ -71,7 +71,7 @@ jobs:
       - name: Vérifier les empreintes
         run: cd sortie && sha256sum -c SHA256SUMS && ls -lh
       - name: Test réel dans une VM (démarrage, chaque appli, trafic réseau)
-        timeout-minutes: 45
+        timeout-minutes: 60
         run: |
           sudo apt-get update -qq
           echo "wireshark-common wireshark-common/install-setuid boolean false" | sudo debconf-set-selections
