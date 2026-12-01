@@ -1,21 +1,21 @@
-               $1:ONKKN0:
-               $10N:  ,XX
-             $1:xNMk;;xWWx;
-          $1cdXXdlcd00dlcdXXdl,
-$1,o0KKdcx0NKx:            :x0N0xcdKK0x,
-$1XMMMMMMKl,      ,;ccc:       l0MMMMMMX
-$1WMMMMMMx    ,xOOdk$2xxk$1dOOx:    lMMMMMMW
-$1;0WMMXk    xKo$2,   cOOx; l$1Kk,   oXMMWKc
-   $1Wd     0O$2,     ,,,cdk  k$1K,    xM:
-   $1Wd    oX     $2k0OO0d     K$1k    xM:
-   $1Wd    O$2d    ;W,   Nl    xK    $1xM:
-   $1Wd    o$2X     d0dd0O,    0k    $1xM:
-   $1Wd     0$2d  od; ::      kX$1,    xM:
-$1:OXNNKo   ,d$2Ko ckOOl    lKO$1,   lKNNNO;
-$1WX:  lMo    :k$20OkxllokO0d$1;    lMx  ,0W
-$1XNc ,kM0c       :c$2llc$1:       ;OMd, ;XN
-$1,kKKXOlkKN0o,            ,oONKklOKKKk:
-         $1,oONKk;;kOOk;;kKNOo:
-             $1;kNMMMMMMWkc
-               $10MMMMMMX
-               $1:0WMMW0;
+                  $1.---.
+               $1_.(     )._
+           $1_.-'   '---'   '-._
+       $1_.-'                   '-._
+  $1.---.                           .---.
+ $1(█████)                         (█████)
+  $1'---'                           '---'
+    $1|            $2.-----.            $1|
+    $1|          $2.'   __  '.          $1|
+    $1|         $2/  .-.  '.  \         $1|
+    $1|         $2| (   )   ) |         $1|
+    $1|         $2\  '-'  .   /         $1|
+    $1|          $2'. '--'  .'          $1|
+    $1|            $2'-----'            $1|
+  $1.---.                           .---.
+ $1(     )                         (     )
+  $1'---' '-._                 _.-' '---'
+           $1'-._           _.-'
+               $1'-..---..-'
+                 $1(█████)
+                  $1'---'

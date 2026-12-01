@@ -1,46 +1,123 @@
 #!/usr/bin/env python3
-"""Logo T2OS en caractères ASCII (style neofetch/fastfetch) à partir de assets/logo.png.
+"""Logo T2OS pour fastfetch, dessiné géométriquement (pas de rampe de densité).
 
-Usage : python3 generer-logo-ascii.py <logo.png> <sortie.txt> [largeur]
-Les traits sombres du PNG deviennent des caractères plus ou moins « pleins ».
-Couleurs fastfetch : $1 = hexagone et nœuds (ambre), $2 = disque central (crème).
+Usage : python3 generer-logo-ascii.py <sortie.txt> [apercu.png]  (aperçu : Pillow + police Menlo, macOS)
+Reprend la géométrie de assets/logo.png : hexagone pointe en haut, six nœuds
+(haut, bas-gauche et bas-droite creux ; haut-gauche, haut-droite et bas pleins), disque central avec un petit
+cercle et deux arcs. Couleurs fastfetch : $1 = hexagone (ambre), $2 = disque (crème).
+Les traits obliques sont tracés avec  _ . - ' ` selon leur hauteur dans la case.
 """
 import math
 import sys
 
-from PIL import Image, ImageOps
+L, H = 41, 21                       # colonnes, lignes
+SUB = 4                             # sous-lignes par caractère pour les obliques
+cases = [[(" ", None)] * L for _ in range(H)]
 
-RAMPE = " .,:;cloxkdO0KXNWM"  # du plus clair au plus dense
+
+def poser(x, y, c, coul):
+    if 0 <= y < H and 0 <= x < L:
+        cases[y][x] = (c, coul)
 
 
-def main():
-    src, sortie = sys.argv[1], sys.argv[2]
-    largeur = int(sys.argv[3]) if len(sys.argv) > 3 else 38
-    img = ImageOps.invert(Image.open(src).convert("L"))  # traits = clair
-    img = img.crop(img.point(lambda v: 255 if v > 60 else 0).getbbox())
-    w, h = img.size
-    hauteur = max(1, round(largeur * h / w * 0.5))  # un caractère est deux fois plus haut que large
-    petit = img.resize((largeur, hauteur), Image.LANCZOS)
-    px = petit.load()
-    cx, cy = largeur / 2, hauteur / 2
+def oblique(x0, y0, x1, y1, coul):
+    """Trait peu pentu : y en lignes (décimales), un caractère par colonne."""
+    for x in range(min(x0, x1), max(x0, x1) + 1):
+        t = (x - x0) / (x1 - x0)
+        y = y0 + t * (y1 - y0)
+        ligne, frac = int(y), y - int(y)
+        c = "'" if frac < 0.25 else "-" if frac < 0.6 else "." if frac < 0.85 else "_"
+        if c == "_":
+            ligne, c = ligne, "_"
+        poser(x, ligne, c, coul)
+
+
+def vertical(x, y0, y1, coul):
+    for y in range(y0, y1 + 1):
+        poser(x, y, "|", coul)
+
+
+def noeud(cx, cy, plein, coul):
+    """Nœud de 7 × 3 : creux ( ) ou plein (███)."""
+    motif = [" .---. ", "(     )", " '---' "] if not plein else [" .---. ", "(█████)", " '---' "]
+    for dy, ligne in enumerate(motif):
+        for dx, c in enumerate(ligne):
+            if c != " ":
+                poser(cx - 3 + dx, cy - 1 + dy, c, coul)
+
+
+# Sommets de l'hexagone (colonne, ligne)
+HAUT, BAS = (20, 1), (20, 19)
+HG, HD = (4, 5.5), (36, 5.5)
+BG, BD = (4, 14.5), (36, 14.5)
+A = "$1"
+
+oblique(7, 3.9, 16, 1.6, A)         # haut → haut-gauche
+oblique(24, 1.6, 33, 3.9, A)        # haut → haut-droite
+# Arêtes du bas : symétriques de celles du haut (tracées à la main, plus lisibles)
+for y, ligne in ((16, "        '-._                 _.-'"),
+                 (17, "           '-._           _.-'"),
+                 (18, "               '-.     .-'")):
+    for x, c in enumerate(ligne):
+        if c != " ":
+            poser(x, y, c, A)
+vertical(4, 7, 13, A)
+vertical(36, 7, 13, A)
+
+# Nœuds : haut creux, haut-gauche plein, haut-droite plein, bas-gauche creux, bas-droite creux, bas plein
+noeud(20, 1, False, A)
+noeud(4, 5, True, A)
+noeud(36, 5, True, A)
+noeud(4, 15, False, A)
+noeud(36, 15, False, A)
+noeud(20, 19, True, A)
+
+# Disque central (crème)
+D = "$2"
+disque = [
+    "   .-----.   ",
+    " .'   __  '. ",
+    "/  .-.  '.  \\",
+    "| (   )   ) |",
+    "\\  '-'  .   /",
+    " '. '--'  .' ",
+    "   '-----'   ",
+]
+for dy, ligne in enumerate(disque):
+    for dx, c in enumerate(ligne):
+        if c != " ":
+            poser(14 + dx, 7 + dy, c, D)
+
+
+def texte():
     lignes = []
-    for y in range(hauteur):
-        ligne, couleur = "", None
-        for x in range(largeur):
-            v = px[x, y] / 255
-            c = RAMPE[min(len(RAMPE) - 1, int(v ** 0.8 * len(RAMPE)))] if v > 0.08 else " "
-            dist = math.hypot((x - cx) / largeur, (y - cy) * 2 / largeur)
-            voulu = "$2" if dist < 0.24 else "$1"
-            if c != " " and voulu != couleur:
-                ligne += voulu
-                couleur = voulu
-            ligne += c
-        lignes.append(ligne.rstrip())
-    while lignes and not lignes[-1].strip():
-        lignes.pop()
-    with open(sortie, "w", encoding="utf-8") as f:
-        f.write("\n".join(lignes) + "\n")
+    for rang in cases:
+        s, coul = "", None
+        for c, k in rang:
+            if c != " " and k != coul:
+                s += k
+                coul = k
+            s += c
+        lignes.append(s.rstrip())
+    return "\n".join(lignes) + "\n"
+
+
+def apercu(chemin):
+    from PIL import Image, ImageDraw, ImageFont
+    police = ImageFont.truetype("/System/Library/Fonts/Menlo.ttc", 20)
+    cw, ch = 12, 24
+    img = Image.new("RGB", (L * cw + 40, H * ch + 40), (20, 24, 31))
+    d = ImageDraw.Draw(img)
+    couleurs = {"$1": (229, 165, 75), "$2": (244, 236, 223)}
+    for y, rang in enumerate(cases):
+        for x, (c, k) in enumerate(rang):
+            if c != " ":
+                d.text((20 + x * cw, 20 + y * ch), c, font=police, fill=couleurs[k])
+    img.save(chemin)
 
 
 if __name__ == "__main__":
-    main()
+    with open(sys.argv[1], "w", encoding="utf-8") as f:
+        f.write(texte())
+    if len(sys.argv) > 2:
+        apercu(sys.argv[2])
