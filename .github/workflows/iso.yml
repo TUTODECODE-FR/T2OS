@@ -44,6 +44,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: shellcheck
         run: shellcheck -s sh build.sh scripts/*.sh auto/* config/hooks/normal/* paquets/t2os-diag/usr/bin/t2os-diag config/includes.chroot_after_packages/usr/local/bin/t2os-outil config/includes.chroot_after_packages/usr/local/lib/t2os/*.sh config/includes.chroot_after_packages/usr/lib/live/config/* config/includes.chroot_after_packages/etc/initramfs-tools/hooks/*
+        # outils en bash (tableaux) : vérifiés en bash
+      - run: shellcheck config/includes.chroot_after_packages/usr/local/bin/t2os-lancer config/includes.chroot_after_packages/usr/local/bin/t2os-permissions
 
   iso:
     name: Construction de l'ISO

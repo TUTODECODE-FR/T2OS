@@ -60,12 +60,23 @@ if $CAPTURE; then
 	sleep "${DELAI:-600}"
 	evt bureau
 	mon "screendump sortie/capture-qemu.ppm"
-	# Chaque appli : lancée depuis un terminal, capture d'écran, puis fermée
-	for app in t2decode tdc-studio t2c-phantom firefox-esr; do
+	# Chaque appli : lancée depuis un terminal (donc dans son bac à sable), réponse aux demandes de
+	# permission, capture d'écran, puis fermée. Touches : ret = « Toujours autoriser », esc = « Refuser ».
+	for ligne in "t2decode esc" "tdc-studio" "t2c-phantom ret" "firefox-esr ret esc esc"; do
+		# shellcheck disable=SC2086
+		set -- $ligne
+		app=$1; shift
 		mon "sendkey ctrl-alt-t"
 		sleep 15
 		evt "$app"
 		taper "$app"
+		n=0
+		for k in "$@"; do
+			sleep 6
+			n=$((n + 1))
+			[ "$n" = 1 ] && mon "screendump sortie/capture-$app-permission.ppm"
+			mon "sendkey $k"
+		done
 		sleep "${DELAI_APPLI:-45}"
 		mon "screendump sortie/capture-$app.ppm"
 		mon "sendkey alt-f4"
@@ -73,6 +84,17 @@ if $CAPTURE; then
 		mon "sendkey ctrl-d"
 		sleep 3
 	done
+	# Essai d'isolement dans les bacs à sable (réseau refusé pour T2DECODE, autorisé pour T2C Phantom)
+	evt essai
+	mon "sendkey ctrl-alt-t"
+	sleep 15
+	taper "t2os-lancer --essai t2decode"
+	sleep 10
+	taper "t2os-lancer --essai t2c-phantom"
+	sleep 12
+	mon "screendump sortie/capture-essai.ppm"
+	mon "sendkey ctrl-d"
+	sleep 3
 	evt terminal
 	mon "sendkey ctrl-alt-t"
 	sleep 15

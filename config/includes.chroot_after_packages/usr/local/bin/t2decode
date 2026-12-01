@@ -1,0 +1,3 @@
+#!/bin/sh
+# T2OS : t2decode tourne dans son bac à sable (voir /etc/t2os/applis/t2decode.conf)
+exec /usr/local/bin/t2os-lancer t2decode "$@"

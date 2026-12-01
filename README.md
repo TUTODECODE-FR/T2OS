@@ -64,6 +64,26 @@ Comme Kali, deux usages :
   réseau est enregistré et analysé (`scripts/analyser-trafic.py`) ; la CI échoue si le système contacte
   Internet sans qu'on lance d'appli, si le DHCP révèle le nom de la machine ou si la MAC n'est pas aléatoire.
 
+## Bacs à sable et durcissement (inspirés de GrapheneOS)
+
+- **Chaque appli dans son bac à sable** (bubblewrap) : T2DECODE, TDC Studio, T2C Phantom et Firefox voient
+  le système en lecture seule et un dossier personnel privé (`~/.local/share/t2os/bacs/<appli>`). Ni tes
+  fichiers, ni les autres applis, ni la marque du PC (`/sys/class/dmi` masqué), ni l'identifiant de la
+  machine (machine-id propre à chaque appli). Seul dossier partagé : `~/Documents/<appli>`
+  (et `~/Téléchargements` pour Firefox).
+- **Permissions demandées à l'OS** : réseau, son et micro, caméra sont coupés par défaut. Au lancement,
+  T2OS demande « Toujours autoriser / Cette fois seulement / Refuser ». Sans la permission réseau,
+  l'appli n'a aucune interface réseau, même locale. Changer d'avis : Paramètres → **Permissions des applis**.
+  Ce que chaque appli peut demander : `/etc/t2os/applis/<appli>.conf`.
+- **Bus D-Bus filtré** (xdg-dbus-proxy) : notifications seulement, plus le trousseau pour T2DECODE.
+- **Allocateur mémoire durci de GrapheneOS** (hardened_malloc, variante light) dans les bacs à sable,
+  compilé depuis une révision épinglée.
+- **Noyau durci** : mémoire effacée à l'allocation et à la libération, fusion de caches interdite,
+  adresses du noyau cachées, ptrace interdit entre applis (`sudo sysctl kernel.yama.ptrace_scope=1`
+  pour gdb/strace), BPF non privilégié et kexec coupés, pas d'horodatage TCP.
+- Vérifié en VM réelle par la CI : `t2os-lancer --essai <appli>` contrôle l'isolement, et le trafic
+  enregistré prouve qu'une appli sans permission réseau n'envoie rien.
+
 ## Construire l'ISO
 
 Prérequis : Docker ou Podman, **25 Go libres** (chroot + cache + ISO d'environ 3 Go).

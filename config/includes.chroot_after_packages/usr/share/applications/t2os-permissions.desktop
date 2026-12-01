@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Permissions des applis
+Comment=Réseau, son, caméra : ce que chaque appli a le droit d'utiliser
+Exec=t2os-permissions
+Icon=preferences-system-privacy
+Categories=Settings;Security;

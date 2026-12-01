@@ -1,0 +1,23 @@
+#!/bin/sh
+# Allocateur mémoire durci de GrapheneOS (hardened_malloc, variante « light ») pour les bacs à sable.
+# Compilé depuis une révision épinglée (empreinte vérifiée), puis les outils de compilation sont retirés.
+set -e
+REV=c5b1ae0bacd896bff7c4d3bf4794adf7950ca4ab
+SHA=1b713256b22218717155466b3d0a1bac57649ba2dcf738d3e4ba623d0ef9b6b3
+NOUVEAUX=""
+for p in gcc g++ make; do
+	dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed" || NOUVEAUX="$NOUVEAUX $p"
+done
+apt-get install -y --no-install-recommends gcc g++ make curl ca-certificates
+T=$(mktemp -d)
+curl -fsSL "https://github.com/GrapheneOS/hardened_malloc/archive/$REV.tar.gz" -o "$T/hm.tgz"
+echo "$SHA  $T/hm.tgz" | sha256sum -c -
+tar xzf "$T/hm.tgz" -C "$T"
+make -C "$T/hardened_malloc-$REV" VARIANT=light CONFIG_NATIVE=false -j"$(nproc)"
+install -D -m 644 "$T/hardened_malloc-$REV/out-light/libhardened_malloc-light.so" /usr/lib/t2os/libhardened_malloc-light.so
+rm -rf "$T"
+# Retire seulement les outils installés ici
+# shellcheck disable=SC2086
+[ -z "$NOUVEAUX" ] || apt-get purge -y --auto-remove $NOUVEAUX
+# Contrôle : un programme simple tourne avec l'allocateur durci
+LD_PRELOAD=/usr/lib/t2os/libhardened_malloc-light.so /bin/ls / >/dev/null

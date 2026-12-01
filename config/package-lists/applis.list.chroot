@@ -8,3 +8,6 @@ libwebkit2gtk-4.1-0
 libsoup-3.0-0
 libjavascriptcoregtk-4.1-0
 libpam-gnome-keyring
+bubblewrap
+xdg-dbus-proxy
+zenity

@@ -1,0 +1,39 @@
+#!/bin/bash
+# Permissions des applis T2OS : voir et changer ce que chaque appli a le droit d'utiliser.
+set -eu
+libelle() { case $1 in reseau) echo "Internet et réseau local" ;; son) echo "Son et micro" ;; camera) echo "Caméra" ;; *) echo "$1" ;; esac; }
+while true; do
+	L=()
+	for c in /etc/t2os/applis/*.conf; do
+		ID=$(basename "$c" .conf); NOM="" PERMISSIONS=""
+		# shellcheck source=/dev/null
+		. "$c"
+		[ -n "$PERMISSIONS" ] || PERMISSIONS="(aucune)"
+		L+=("$ID" "$NOM" "$PERMISSIONS")
+	done
+	ID=$(zenity --list --title="Permissions des applis" --width=560 --height=360 \
+		--text="Chaque appli tourne dans son bac à sable. Choisis une appli :" \
+		--column=id --column=Appli --column="Peut demander" --hide-column=1 --print-column=1 "${L[@]}" 2>/dev/null) || exit 0
+	[ -n "$ID" ] || exit 0
+	NOM="" PERMISSIONS=""
+	# shellcheck source=/dev/null
+	. "/etc/t2os/applis/$ID.conf"
+	if [ -z "$PERMISSIONS" ]; then
+		zenity --info --title="$NOM" --text="$NOM ne demande aucune permission : ni réseau, ni son, ni caméra." 2>/dev/null || true
+		continue
+	fi
+	CHOIX=$HOME/.config/t2os/permissions/$ID
+	mkdir -p "${CHOIX%/*}"; touch "$CHOIX"
+	C=()
+	for p in $PERMISSIONS; do
+		etat=FALSE; [ "$(sed -n "s/^$p=//p" "$CHOIX" | tail -n 1)" = oui ] && etat=TRUE
+		C+=("$etat" "$p" "$(libelle "$p")")
+	done
+	R=$(zenity --list --checklist --title="$NOM" --width=460 --height=300 \
+		--text="Cochées = autorisées. Prend effet au prochain lancement de $NOM." \
+		--column=Autorisé --column=id --column=Permission --hide-column=2 --print-column=2 --separator=" " "${C[@]}" 2>/dev/null) || continue
+	: > "$CHOIX"
+	for p in $PERMISSIONS; do
+		case " $R " in *" $p "*) echo "$p=oui" ;; *) echo "$p=non" ;; esac >> "$CHOIX"
+	done
+done

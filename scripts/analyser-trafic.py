@@ -10,6 +10,8 @@ import sys
 
 PCAP, CHRONO = sys.argv[1], sys.argv[2]
 MAC_QEMU = "52:54:00:12:34:56"          # adresse de la carte virtuelle : jamais vue si la MAC est aléatoire
+# Applis lancées sans permission réseau dans le test (refusée ou jamais demandée)
+SANS_RESEAU = ("t2decode", "tdc-studio")
 LOCAL = ("10.0.2.", "fec0:", "0.0.0.0", "255.255.255.255", "224.", "239.", "ff02:", "fe80:")
 
 
@@ -69,6 +71,8 @@ for _, nom in evts:
     print(f"| {nom} | {'<br>'.join(c) if c else 'aucune'} |")
     if nom in ("demarrage", "bureau") and c:
         ech.append(f"le système contacte Internet sans qu'on lance d'appli ({nom}) : {', '.join(c)}")
+    if nom in SANS_RESEAU and c:
+        ech.append(f"{nom} n'a pas la permission réseau mais a parlé à Internet : {', '.join(c)}")
 
 # Domaines qui ne doivent jamais apparaître, quelle que soit l'appli (pistage, études, greffons Google)
 INTERDITS = ("google", "normandy", "classify-client", "telemetry", "incoming.", "doubleclick", "pocket")

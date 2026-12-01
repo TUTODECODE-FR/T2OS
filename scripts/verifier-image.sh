@@ -73,4 +73,16 @@ if [ -f "$C/usr/lib/firefox-esr/t2os.cfg" ] && [ -f "$C/usr/lib/firefox-esr/defa
 if grep -q '"DuckDuckGo"' "$C/usr/lib/firefox-esr/distribution/policies.json" 2>/dev/null; then echo "ok   Firefox : politiques vie privée"; else echec "politiques Firefox absentes"; fi
 if grep -q 'template: "pc"' "$C/etc/calamares/modules/users.conf" 2>/dev/null; then echo "ok   Calamares : nom de machine pc"; else echec "Calamares : modèle de nom de machine non fixé"; fi
 
+
+echo "== Bacs à sable et durcissement"
+for p in bubblewrap xdg-dbus-proxy zenity; do
+	if chroot "$C" dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed"; then echo "ok   $p"; else echec "$p non installé"; fi
+done
+for a in t2decode tdc-studio t2c-phantom firefox-esr; do
+	if [ -x "$C/usr/local/bin/$a" ] && [ -f "$C/etc/t2os/applis/$a.conf" ]; then echo "ok   $a lancé dans son bac à sable"; else echec "$a : lanceur isolé ou /etc/t2os/applis/$a.conf absent"; fi
+done
+if [ -f "$C/usr/lib/t2os/libhardened_malloc-light.so" ]; then echo "ok   hardened_malloc"; else echec "hardened_malloc absent"; fi
+if [ -f "$C/etc/sysctl.d/90-t2os-durcissement.conf" ] && [ -f "$C/etc/default/grub.d/90-t2os-durcissement.cfg" ]; then echo "ok   noyau durci (sysctl + options de démarrage)"; else echec "durcissement du noyau absent"; fi
+if chroot "$C" sh -c 'command -v gcc' >/dev/null 2>&1; then echo "info gcc présent (installé par un autre paquet)"; fi
+
 [ "$ECHEC" -eq 0 ] && echo "Image vérifiée." || exit 1

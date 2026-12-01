@@ -1,0 +1,169 @@
+#!/bin/bash
+# t2os-lancer <appli> [arguments] : lance une appli dans son bac à sable (bubblewrap).
+#   t2os-lancer --essai <appli> : vérifie l'isolement de l'appli (affiche ok / ÉCHEC).
+#
+# L'appli voit le système en lecture seule et un dossier personnel privé
+# (~/.local/share/t2os/bacs/<appli>) ; ni tes fichiers, ni les autres applis, ni la marque du PC
+# (/sys/class/dmi masqué), ni l'identifiant de la machine (machine-id propre à chaque appli).
+# Réseau, son et caméra : coupés tant que tu ne les as pas autorisés. Chaque appli déclare ce
+# qu'elle peut demander dans /etc/t2os/applis/<appli>.conf ; tes choix sont dans
+# ~/.config/t2os/permissions/<appli> (outil « Permissions des applis » pour les changer).
+set -eu
+
+ESSAI=false
+if [ "${1:-}" = "--essai" ]; then ESSAI=true; shift; fi
+ID=${1:?usage : t2os-lancer [--essai] <appli> [arguments]}
+shift
+CONF=/etc/t2os/applis/$ID.conf
+[ -f "$CONF" ] || { echo "t2os-lancer : appli inconnue « $ID »" >&2; exit 1; }
+NOM="" COMMANDE="" PERMISSIONS="" DOCUMENTS="" TELECHARGEMENTS="non" SECRETS="non" MALLOC="non"
+# shellcheck source=/dev/null
+. "$CONF"
+
+libelle() {
+	case $1 in
+		reseau) echo "Internet et réseau local" ;;
+		son) echo "Son et micro" ;;
+		camera) echo "Caméra" ;;
+		*) echo "$1" ;;
+	esac
+}
+
+CHOIX=$HOME/.config/t2os/permissions/$ID
+mkdir -p "${CHOIX%/*}"
+touch "$CHOIX"
+lire() { sed -n "s/^$1=//p" "$CHOIX" | tail -n 1; }
+ecrire() {
+	{ grep -v "^$1=" "$CHOIX" || true; echo "$1=$2"; } > "$CHOIX.tmp"
+	mv "$CHOIX.tmp" "$CHOIX"
+}
+
+# Demande à l'utilisateur chaque permission pas encore décidée
+declare -A OK=()
+for p in $PERMISSIONS; do
+	v=$(lire "$p")
+	if [ -z "$v" ]; then
+		if r=$(zenity --question --title="Permission demandée" --width=420 \
+			--text="<b>$NOM</b> demande l'accès à :\n\n<big><b>$(libelle "$p")</b></big>\n\nTu pourras changer ce choix dans Paramètres → Permissions des applis." \
+			--ok-label="Toujours autoriser" --cancel-label="Refuser" --extra-button="Cette fois seulement" 2>/dev/null); then
+			v=oui
+		elif [ "$r" = "Cette fois seulement" ]; then
+			v=fois
+		else
+			v=non
+		fi
+		[ "$v" = fois ] || ecrire "$p" "$v"
+	fi
+	case $v in oui | fois) OK[$p]=1 ;; esac
+done
+
+BAC=$HOME/.local/share/t2os/bacs/$ID
+mkdir -p "$BAC"
+chmod 700 "$BAC"
+# Identifiant de machine propre à l'appli : elle ne peut pas reconnaître le PC
+[ -s "$BAC/.machine-id" ] || od -An -N16 -tx1 /dev/urandom | tr -d ' \n' > "$BAC/.machine-id"
+RUN=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+
+A=(bwrap
+	--ro-bind /usr /usr
+	--symlink usr/bin /bin --symlink usr/sbin /sbin --symlink usr/lib /lib --symlink usr/lib64 /lib64
+	--ro-bind /etc /etc
+	--ro-bind "$BAC/.machine-id" /etc/machine-id
+	--ro-bind-try /opt /opt
+	--proc /proc
+	--dev /dev
+	--dev-bind-try /dev/dri /dev/dri
+	--ro-bind /sys /sys
+	--tmpfs /sys/devices/virtual/dmi
+	--tmpfs /tmp --tmpfs /var/tmp --tmpfs /run
+	--ro-bind-try /var/lib/dbus/machine-id /var/lib/dbus/machine-id
+	--ro-bind-try /tmp/.X11-unix /tmp/.X11-unix
+	--dir "$RUN" --chmod 0700 "$RUN"
+	--bind "$BAC" "$HOME"
+	--unshare-user --unshare-pid --unshare-ipc --unshare-uts --unshare-cgroup-try
+	--hostname pc
+	--die-with-parent --new-session
+	--setenv NO_AT_BRIDGE 1
+)
+# Écran X11
+XA=${XAUTHORITY:-$HOME/.Xauthority}
+if [ -f "$XA" ]; then A+=(--ro-bind "$XA" "$HOME/.Xauthority" --setenv XAUTHORITY "$HOME/.Xauthority"); fi
+# Apparence (thème, polices, dossiers XDG) en lecture seule
+for f in .config/gtk-3.0 .config/gtk-4.0 .config/fontconfig .config/user-dirs.dirs .config/user-dirs.locale .local/share/fonts .icons; do
+	[ -e "$HOME/$f" ] && A+=(--ro-bind "$HOME/$f" "$HOME/$f")
+done
+# Seuls dossiers partagés : ~/Documents/<appli>, et ~/Téléchargements si l'appli le déclare
+if [ -n "$DOCUMENTS" ]; then
+	D=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME/Documents")/$DOCUMENTS
+	mkdir -p "$D"
+	A+=(--bind "$D" "$D")
+fi
+if [ "$TELECHARGEMENTS" = oui ]; then
+	D=$(xdg-user-dir DOWNLOAD 2>/dev/null || echo "$HOME/Téléchargements")
+	mkdir -p "$D"
+	A+=(--bind "$D" "$D")
+fi
+# Réseau : coupé (aucune interface, même locale) sans la permission
+if [ -n "${OK[reseau]:-}" ]; then
+	A+=(--ro-bind-try /run/NetworkManager/resolv.conf /run/NetworkManager/resolv.conf
+		--ro-bind-try /run/systemd/resolve /run/systemd/resolve)
+else
+	A+=(--unshare-net)
+fi
+# Son et micro
+if [ -n "${OK[son]:-}" ]; then
+	for s in pulse/native pipewire-0; do
+		[ -S "$RUN/$s" ] && A+=(--ro-bind "$RUN/$s" "$RUN/$s")
+	done
+	A+=(--setenv PULSE_SERVER "unix:$RUN/pulse/native")
+fi
+# Caméra
+if [ -n "${OK[camera]:-}" ]; then
+	for v in /dev/video*; do [ -e "$v" ] && A+=(--dev-bind "$v" "$v"); done
+fi
+# Allocateur mémoire durci (GrapheneOS hardened_malloc)
+HM=/usr/lib/t2os/libhardened_malloc-light.so
+if [ "$MALLOC" = oui ] && [ -f "$HM" ]; then A+=(--setenv LD_PRELOAD "$HM"); fi
+
+# Bus D-Bus filtré : notifications seulement (+ trousseau si l'appli le déclare)
+PROXY=""
+if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v xdg-dbus-proxy >/dev/null; then
+	SOCK=$RUN/t2os-bac-$ID-$$
+	F=(--filter --talk=org.freedesktop.Notifications --talk=org.freedesktop.portal.Desktop)
+	[ "$SECRETS" = oui ] && F+=(--talk=org.freedesktop.secrets)
+	xdg-dbus-proxy "$DBUS_SESSION_BUS_ADDRESS" "$SOCK" "${F[@]}" &
+	PROXY=$!
+	for _ in $(seq 50); do [ -S "$SOCK" ] && break; sleep 0.1; done
+	A+=(--ro-bind "$SOCK" "$RUN/bus" --setenv DBUS_SESSION_BUS_ADDRESS "unix:path=$RUN/bus")
+else
+	A+=(--unsetenv DBUS_SESSION_BUS_ADDRESS)
+fi
+
+if $ESSAI; then
+	# Essai d'isolement : un fichier secret dans le vrai dossier personnel ne doit pas être visible
+	touch "$HOME/.t2os-essai-secret"
+	A+=(--setenv VRAI_ID "$(cat /etc/machine-id)" --setenv RESEAU "${OK[reseau]:-0}")
+	# shellcheck disable=SC2016  # script exécuté dans le bac à sable
+	set -- /bin/bash -c '
+		r() { if eval "$2"; then echo "ok     $1"; else echo "ÉCHEC  $1"; fi; }
+		r "dossier personnel privé (fichiers de l utilisateur invisibles)" "[ ! -e ~/.t2os-essai-secret ]"
+		r "marque du PC masquée (/sys/class/dmi)" "[ ! -e /sys/class/dmi/id/sys_vendor ]"
+		r "identifiant de machine propre à l appli" "[ \"\$(cat /etc/machine-id)\" != \"\$VRAI_ID\" ]"
+		r "nom de machine neutre" "[ \"\$(cat /proc/sys/kernel/hostname)\" = pc ]"
+		r "système en lecture seule" "! touch /usr/essai 2>/dev/null"
+		if [ "$RESEAU" = 1 ]; then
+			r "réseau autorisé" "timeout 5 bash -c \"exec 3<>/dev/tcp/1.1.1.1/443\" 2>/dev/null"
+		else
+			r "réseau coupé" "! timeout 5 bash -c \"exec 3<>/dev/tcp/1.1.1.1/443\" 2>/dev/null"
+		fi
+		r "malloc durci chargé" "grep -q hardened_malloc /proc/self/maps || [ -z \"\$LD_PRELOAD\" ]"
+	'
+	trap 'rm -f "$HOME/.t2os-essai-secret"' EXIT
+else
+	set -- "$COMMANDE" "$@"
+fi
+
+r=0
+"${A[@]}" "$@" || r=$?
+[ -n "$PROXY" ] && kill "$PROXY" 2>/dev/null
+exit "$r"
