@@ -11,6 +11,5 @@ libpam-gnome-keyring
 bubblewrap
 xdg-dbus-proxy
 zenity
-systemd-resolved
 webext-ublock-origin-firefox
 torbrowser-launcher
