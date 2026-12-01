@@ -42,6 +42,18 @@ if grep -qx "ImageDir=/usr/share/plymouth/themes/t2os" "$T/t2os.plymouth" 2>/dev
 else
 	echec "Plymouth : thème t2os incomplet (logo Debian affiché au démarrage)"
 fi
+# Ce que charge vraiment le démarrage : le watermark DANS l'initrd
+X=/tmp/verif-initrd
+I=$(cd "$C" && find boot -maxdepth 1 -name "initrd.img-*" | head -1)
+rm -rf "$C$X"
+if [ -n "$I" ] && chroot "$C" unmkinitramfs "/$I" "$X" 2>/dev/null \
+	&& W=$(find "$C$X" -path '*/themes/t2os/watermark.png' | head -1) && [ -n "$W" ] \
+	&& cmp -s "$W" "$C/usr/share/t2os/plymouth-logo.png"; then
+	echo "ok   initrd : logo T2OS au démarrage"
+else
+	echec "initrd : le watermark Plymouth n'est pas le logo T2OS"
+fi
+rm -rf "$C$X"
 
 echo "== Photo de profil par défaut"
 if cmp -s "$C/etc/skel/.face" "$C/usr/share/t2os/logo-256.png"; then echo "ok   /etc/skel/.face = logo T2OS"; else echec "/etc/skel/.face absent (logo Debian dans le menu)"; fi

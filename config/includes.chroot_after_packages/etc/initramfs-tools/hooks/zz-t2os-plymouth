@@ -1,0 +1,13 @@
+#!/bin/sh
+# Hook initramfs T2OS, lancé APRÈS celui de plymouth (PREREQ) : le hook Debian recopie
+# le watermark de desktop-base (« debian 13 ») dans le thème actif ; on remet le logo T2OS.
+PREREQ="plymouth"
+prereqs() { echo "$PREREQ"; }
+case "$1" in prereqs) prereqs; exit 0 ;; esac
+
+T=usr/share/plymouth/themes/t2os
+L=/usr/share/t2os/plymouth-logo.png
+if [ -d "$DESTDIR/$T" ] && [ -f "$L" ]; then
+	rm -f "$DESTDIR/$T/watermark.png"
+	cp "$L" "$DESTDIR/$T/watermark.png"
+fi
