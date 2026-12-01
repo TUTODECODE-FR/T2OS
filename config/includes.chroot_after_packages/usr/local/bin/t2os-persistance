@@ -24,8 +24,8 @@ if [ "$(lsblk -dno TYPE "$SRC" 2>/dev/null)" = disk ]; then
 else
 	DISQUE=/dev/$(lsblk -no PKNAME "$SRC" 2>/dev/null | head -n 1)
 fi
-[ -b "$DISQUE" ] && [ "$DISQUE" != /dev/ ] || erreur "Support de démarrage introuvable : il faut une clé USB."
-[ "$(lsblk -dno RM "$DISQUE" | xargs)" = 1 ] || [ "$(lsblk -dno TRAN "$DISQUE" | xargs)" = usb ] || erreur "T2OS n'a pas démarré depuis une clé USB ($DISQUE)."
+if [ ! -b "$DISQUE" ] || [ "$DISQUE" = /dev/ ]; then erreur "Support de démarrage introuvable : il faut une clé USB."; fi
+if [ "$(lsblk -dno RM "$DISQUE" | xargs)" != 1 ] && [ "$(lsblk -dno TRAN "$DISQUE" | xargs)" != usb ]; then erreur "T2OS n'a pas démarré depuis une clé USB ($DISQUE)."; fi
 case $(lsblk -dno TYPE "$DISQUE") in disk) ;; *) erreur "Support non pris en charge ($DISQUE)." ;; esac
 
 # Place libre après la dernière partition (en secteurs de 512 octets)
