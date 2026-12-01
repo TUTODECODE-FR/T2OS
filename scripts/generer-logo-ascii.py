@@ -106,9 +106,9 @@ def apercu(chemin):
     from PIL import Image, ImageDraw, ImageFont
     police = ImageFont.truetype("/System/Library/Fonts/Menlo.ttc", 20)
     cw, ch = 12, 24
-    img = Image.new("RGB", (L * cw + 40, H * ch + 40), (20, 24, 31))
+    img = Image.new("RGB", (L * cw + 40, H * ch + 40), (18, 17, 16))
     d = ImageDraw.Draw(img)
-    couleurs = {"$1": (229, 165, 75), "$2": (244, 236, 223)}
+    couleurs = {"$1": (245, 235, 218), "$2": (240, 230, 212)}
     for y, rang in enumerate(cases):
         for x, (c, k) in enumerate(rang):
             if c != " ":

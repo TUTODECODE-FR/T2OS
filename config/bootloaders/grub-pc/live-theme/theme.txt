@@ -11,7 +11,7 @@ terminal-font: "Unifont Regular 16"
         height = 20
         text = "Entrée : démarrer   e : modifier   c : console"
         align = "center"
-        color = "#F4ECDF"
+        color = "#F0E6D4"
         font = "Unifont Regular 16"
 }
 
@@ -20,9 +20,9 @@ terminal-font: "Unifont Regular 16"
         width = 70%
         top = 52%
         height = 48%-80
-        item_color = "#9AA3AE"
+        item_color = "#B3A993"
         item_font = "Unifont Regular 16"
-        selected_item_color = "#F4ECDF"
+        selected_item_color = "#F0E6D4"
         selected_item_font = "Unifont Regular 16"
         item_height = 16
         item_padding = 0
@@ -39,9 +39,9 @@ terminal-font: "Unifont Regular 16"
         height = 16
         width = 70%
         font = "Unifont Regular 16"
-        text_color = "#14181F"
-        fg_color = "#F4ECDF"
+        text_color = "#121110"
+        fg_color = "#F0E6D4"
         bg_color = "#3A424D"
-        border_color = "#F4ECDF"
+        border_color = "#F0E6D4"
         text = "@TIMEOUT_NOTIFICATION_LONG@"
 }

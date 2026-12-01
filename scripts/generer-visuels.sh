@@ -6,8 +6,8 @@ set -eu
 cd "$(dirname "$0")/.."
 IM=$(command -v magick || command -v convert)
 GRAS=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
-NUIT="#14181F"   # fond sombre (démarrage)
-CLAIR="#F4ECDF"  # texte clair
+NUIT="#121110"   # fond sombre (démarrage)
+CLAIR="#F0E6D4"  # texte clair
 I=config/includes.chroot_after_packages
 B=config/bootloaders
 T=$(mktemp -d)

@@ -19,11 +19,11 @@ import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-NUIT = (20, 24, 31)
-NUIT_BLEUE = (14, 26, 44)
-CREME = (244, 236, 223)
-AMBRE = (229, 165, 75)
-GRIS = (90, 100, 115)
+NUIT = (18, 17, 16)
+NUIT_CHAUDE = (31, 29, 26)
+CREME = (240, 230, 212)
+AMBRE = (245, 235, 218)
+GRIS = (110, 102, 88)
 SS = 2  # suréchantillonnage pour lisser les traits
 
 
@@ -72,7 +72,7 @@ def lueur(img, calque, rayon, force=1.0):
 
 def fond_reseau(logo, w, h, graine=7):
     rnd = random.Random(graine)
-    img = degrade(w, h, NUIT_BLEUE, NUIT)
+    img = degrade(w, h, NUIT_CHAUDE, NUIT)
     W, H = w * SS, h * SS
     lignes = Image.new("RGB", (W, H), (0, 0, 0))
     d = ImageDraw.Draw(lignes)
@@ -110,7 +110,7 @@ def hexagone(cx, cy, r, rot=0.0):
 
 def fond_hexagones(logo, w, h, graine=11):
     rnd = random.Random(graine)
-    img = degrade(w, h, (16, 22, 34), NUIT, centre=(w * 0.5, h * 0.5))
+    img = degrade(w, h, (25, 23, 20), NUIT, centre=(w * 0.5, h * 0.5))
     W, H = w * SS, h * SS
     calque = Image.new("RGB", (W, H), (0, 0, 0))
     allume = Image.new("RGB", (W, H), (0, 0, 0))
@@ -143,7 +143,7 @@ def fond_hexagones(logo, w, h, graine=11):
 
 
 def fond_ondes(logo, w, h):
-    img = degrade(w, h, (12, 18, 30), NUIT, centre=(w * 0.5, h * 0.52))
+    img = degrade(w, h, (22, 20, 17), NUIT, centre=(w * 0.5, h * 0.52))
     W, H = w * SS, h * SS
     calque = Image.new("RGB", (W, H), (0, 0, 0))
     d = ImageDraw.Draw(calque)
@@ -160,7 +160,7 @@ def fond_ondes(logo, w, h):
 
 
 def fond_nuit(logo, w, h):
-    img = degrade(w, h, (22, 27, 36), (12, 14, 19), centre=(w * 0.5, h * 0.5))
+    img = degrade(w, h, (31, 29, 26), (16, 15, 13), centre=(w * 0.5, h * 0.5))
     coller_logo(img, logo, int(h * 0.30), (w * 0.5, h * 0.5), CREME, opacite=0.92, lueur=int(10 * w / 1920))
     return img
 
@@ -176,7 +176,7 @@ def bruit_lisse(w, h, cellules, graine):
 
 def fond_topographie(logo, w, h, graine=23):
     """Courbes de niveau, comme une carte topographique."""
-    img = degrade(w, h, (16, 22, 32), NUIT, centre=(w * 0.5, h * 0.5))
+    img = degrade(w, h, (25, 23, 20), NUIT, centre=(w * 0.5, h * 0.5))
     pas = 14
     niveaux = bruit_lisse(w, h, 9, graine).point(lambda v: (v // pas) * pas)
     traits = niveaux.filter(ImageFilter.FIND_EDGES).point(lambda v: 255 if v > 0 else 0)
@@ -195,7 +195,7 @@ def fond_topographie(logo, w, h, graine=23):
 def fond_circuit(logo, w, h, graine=31):
     """Pistes de circuit imprimé à 45°, pastilles aux extrémités."""
     rnd = random.Random(graine)
-    img = degrade(w, h, (12, 20, 30), NUIT, centre=(w * 0.5, h * 0.5))
+    img = degrade(w, h, (22, 20, 17), NUIT, centre=(w * 0.5, h * 0.5))
     W, H = w * SS, h * SS
     calque = Image.new("RGB", (W, H), (0, 0, 0))
     vives = Image.new("RGB", (W, H), (0, 0, 0))
@@ -234,7 +234,7 @@ def fond_code(logo, w, h, police, graine=41):
     """Colonnes de caractères hexadécimaux qui s'estompent (discret)."""
     from PIL import ImageFont
     rnd = random.Random(graine)
-    img = degrade(w, h, (12, 16, 22), (8, 10, 14), centre=(w * 0.5, h * 0.5))
+    img = degrade(w, h, (18, 17, 15), (10, 9, 8), centre=(w * 0.5, h * 0.5))
     taille = int(18 * w / 1920)
     f = ImageFont.truetype(police, taille)
     d = ImageDraw.Draw(img)
@@ -253,7 +253,7 @@ def fond_code(logo, w, h, police, graine=41):
             d.text((col, row), rnd.choice("0123456789ABCDEF"), font=f, fill=c)
     halo = Image.new("L", (w, h), 0)
     ImageDraw.Draw(halo).ellipse((w * 0.5 - h * 0.32, h * 0.18, w * 0.5 + h * 0.32, h * 0.82), fill=210)
-    img.paste(Image.new("RGB", (w, h), (8, 10, 14)), (0, 0), halo.filter(ImageFilter.GaussianBlur(h * 0.08)))
+    img.paste(Image.new("RGB", (w, h), (10, 9, 8)), (0, 0), halo.filter(ImageFilter.GaussianBlur(h * 0.08)))
     coller_logo(img, logo, int(h * 0.30), (w * 0.5, h * 0.5), CREME, lueur=int(16 * w / 1920))
     return img
 
@@ -261,8 +261,8 @@ def fond_code(logo, w, h, police, graine=41):
 def fond_aurore(logo, w, h, graine=53):
     """Halos de couleur flous, style moderne et calme."""
     rnd = random.Random(graine)
-    img = Image.new("RGB", (w, h), (10, 13, 19))
-    couleurs = [(229, 165, 75), (40, 90, 140), (120, 60, 110), (30, 120, 120)]
+    img = Image.new("RGB", (w, h), (14, 13, 12))
+    couleurs = [(245, 235, 218), (120, 100, 70), (90, 70, 55), (140, 125, 100)]
     for i in range(7):
         calque = Image.new("L", (w, h), 0)
         cx, cy = rnd.uniform(0.1, 0.9) * w, rnd.uniform(0.2, 1.0) * h

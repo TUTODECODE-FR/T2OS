@@ -1,7 +1,7 @@
 #!/bin/sh
 # Fiches d'aide du lab T2OS : « t2os-outil » (liste) ou « t2os-outil nmap » (fiche puis shell).
 # shellcheck disable=SC2059  # codes couleur dans les formats printf, voulu
-A='\033[38;2;229;165;75m' C='\033[38;2;244;236;223m' G='\033[38;2;154;163;174m' R='\033[0m'
+A='\033[38;2;245;235;218m' C='\033[38;2;240;230;212m' G='\033[38;2;179;169;147m' R='\033[0m'
 
 titre() { printf "\n${A}━━ %s ━━${R}\n${C}%s${R}\n\n" "$1" "$2"; }
 ex() { printf "  ${A}\$${R} %-46s ${G}# %s${R}\n" "$1" "$2"; }

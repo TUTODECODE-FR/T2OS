@@ -4,12 +4,12 @@
   <property name="font-name" type="string" value="JetBrains Mono 11"/>
   <property name="font-use-system" type="bool" value="false"/>
   <property name="color-use-theme" type="bool" value="false"/>
-  <property name="color-foreground" type="string" value="#F4ECDF"/>
-  <property name="color-background" type="string" value="#14181F"/>
-  <property name="color-cursor" type="string" value="#E5A54B"/>
+  <property name="color-foreground" type="string" value="#F0E6D4"/>
+  <property name="color-background" type="string" value="#121110"/>
+  <property name="color-cursor" type="string" value="#F5EBDA"/>
   <property name="color-cursor-use-default" type="bool" value="false"/>
   <property name="color-bold-is-bright" type="bool" value="true"/>
-  <property name="color-palette" type="string" value="#1E232C;#E06C75;#98C379;#E5A54B;#61AFEF;#C678DD;#56B6C2;#D7CFC2;#5C6370;#EF7F88;#AEDB8F;#F2C27A;#82C1F5;#D79BEA;#72CCD6;#F4ECDF"/>
+  <property name="color-palette" type="string" value="#1E232C;#E06C75;#98C379;#F5EBDA;#61AFEF;#C678DD;#56B6C2;#D7CFC2;#5C6370;#EF7F88;#AEDB8F;#F2C27A;#82C1F5;#D79BEA;#72CCD6;#F0E6D4"/>
   <property name="background-mode" type="string" value="TERMINAL_BACKGROUND_TRANSPARENT"/>
   <property name="background-darkness" type="double" value="0.93"/>
   <property name="misc-menubar-default" type="bool" value="false"/>
