@@ -23,7 +23,8 @@
     { "type": "memory", "key": "Mémoire " },
     { "type": "localip", "key": "IP      " },
     "break",
-    { "type": "custom", "format": "\u001b[38;2;154;163;174mTapez \u001b[38;2;229;165;75maide\u001b[38;2;154;163;174m pour les outils du lab · \u001b[38;2;229;165;75mt2os-diag\u001b[38;2;154;163;174m pour un diagnostic réseau" },
+    { "type": "custom", "format": "\u001b[38;2;154;163;174mTapez \u001b[38;2;229;165;75maide\u001b[38;2;154;163;174m : outils du lab" },
+    { "type": "custom", "format": "\u001b[38;2;229;165;75mt2os-diag\u001b[38;2;154;163;174m : diagnostic réseau" },
     "break",
     "colors"
   ]
