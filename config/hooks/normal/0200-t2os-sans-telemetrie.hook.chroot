@@ -37,9 +37,16 @@ ethernet.cloned-mac-address=random
 ipv4.dhcp-send-hostname=false
 ipv6.dhcp-send-hostname=false
 ipv6.ip6-privacy=2
+# identifiant DHCP tiré de l'adresse MAC aléatoire (pas d'identifiant fixe de la machine)
+ipv4.dhcp-client-id=mac
+ipv6.dhcp-duid=ll
 CONF
 
 # 7. Rien qui annonce la machine sur le réseau local ni ne cherche sa position.
 for s in avahi-daemon.service avahi-daemon.socket cups-browsed.service geoclue.service; do
 	systemctl mask "$s" 2>/dev/null || true
 done
+
+# 8. Journaux système en mémoire seulement : rien n'est gardé sur le disque après l'arrêt.
+mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nStorage=volatile\n' > /etc/systemd/journald.conf.d/90-t2os-vie-privee.conf

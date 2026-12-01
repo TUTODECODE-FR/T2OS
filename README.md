@@ -54,8 +54,15 @@ Comme Kali, deux usages :
   masqués) ni de géolocalisation (geoclue masqué). Nom de machine proposé à l'installation : `t2os`, sans prénom.
 - Pas d'historique des fichiers récents (GTK, menu Whisker).
 - Firefox : télémétrie, études, Pocket, suggestions et compte Firefox désactivés ; protection renforcée
-  contre le pistage, HTTPS uniquement, DuckDuckGo par défaut (Firefox reste un navigateur : il contacte
-  les sites qu'on visite ; la navigation sécurisée de Firefox reste active).
+  contre le pistage et l'empreinte du navigateur (resistFingerprinting, WebGL coupé, WebRTC sans IP locale),
+  HTTPS uniquement, DuckDuckGo par défaut, ni géolocalisation, ni préchargement, ni navigation sécurisée
+  Google, ni notifications push (Firefox reste un navigateur : il contacte les sites qu'on visite).
+- Ni la marque du PC ni l'identifiant fixe de la machine ne sortent : MAC aléatoire, identifiant DHCP tiré
+  de cette MAC, aucun nom de machine envoyé.
+- Journaux système en mémoire seulement (rien gardé sur le disque après l'arrêt).
+- **Vérifié pour de vrai** en CI : l'ISO démarre dans une VM QEMU, chaque appli y est lancée, tout le trafic
+  réseau est enregistré et analysé (`scripts/analyser-trafic.py`) ; la CI échoue si le système contacte
+  Internet sans qu'on lance d'appli, si le DHCP révèle le nom de la machine ou si la MAC n'est pas aléatoire.
 
 ## Construire l'ISO
 

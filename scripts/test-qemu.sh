@@ -2,8 +2,9 @@
 # Démarre l'ISO T2OS dans QEMU pour un test.
 #   sh scripts/test-qemu.sh [fichier.iso] [--uefi] [--capture]
 #   --uefi     démarrage UEFI (OVMF/edk2) au lieu du BIOS
-#   --capture  sans fenêtre : attend DELAI s (défaut 600), enregistre une capture d'écran
-#              dans sortie/capture-qemu.ppm, ouvre le terminal (capture-terminal.ppm) puis arrête la VM
+#   --capture  sans fenêtre : attend DELAI s (défaut 600), capture le bureau, lance pour de vrai
+#              chaque appli (capture-<appli>.ppm), le terminal (capture-terminal.ppm), enregistre
+#              tout le trafic réseau (trafic.pcap + chronologie.txt) puis arrête la VM
 set -eu
 cd "$(dirname "$0")/.."
 ISO="" UEFI=false CAPTURE=false
@@ -31,20 +32,56 @@ fi
 
 if $CAPTURE; then
 	MON=$(mktemp -u)
-	qemu-system-x86_64 "$@" -display none -monitor "unix:$MON,server,nowait" &
+	J=sortie/chronologie.txt
+	: > "$J"
+	evt() { echo "$(date +%s) $1" >> "$J"; }
+	# Tout le trafic réseau de la VM est enregistré (analyse : scripts/analyser-trafic.py)
+	evt demarrage
+	qemu-system-x86_64 "$@" -display none -monitor "unix:$MON,server,nowait" \
+		-object filter-dump,id=f0,netdev=n0,file=sortie/trafic.pcap &
 	PID=$!
 	mon() { printf '%s\n' "$@" | timeout 10 nc -N -U "$MON" >/dev/null 2>&1 || true; }
+	# Tape une commande sur le clavier AZERTY de T2OS (sendkey envoie des touches QWERTY)
+	taper() {
+		s=$1
+		while [ -n "$s" ]; do
+			c=${s%"${s#?}"}; s=${s#?}
+			case $c in
+				a) k=q ;; q) k=a ;; z) k=w ;; w) k=z ;; m) k=semicolon ;;
+				' ') k=spc ;; -) k=6 ;; '&') k=1 ;; .) k=shift-comma ;;
+				[0-9]) k=shift-$c ;;
+				*) k=$c ;;
+			esac
+			mon "sendkey $k"
+		done
+		mon "sendkey ret"
+	}
 	sleep "${DELAI:-600}"
+	evt bureau
 	mon "screendump sortie/capture-qemu.ppm"
-	# Ouvre le terminal (Ctrl+Alt+T dans XFCE), tape « aide » puis capture
+	# Chaque appli : lancée depuis un terminal, capture d'écran, puis fermée
+	for app in t2decode tdc-studio t2c-phantom firefox-esr; do
+		mon "sendkey ctrl-alt-t"
+		sleep 15
+		evt "$app"
+		taper "$app"
+		sleep "${DELAI_APPLI:-45}"
+		mon "screendump sortie/capture-$app.ppm"
+		mon "sendkey alt-f4"
+		sleep 5
+		mon "sendkey ctrl-d"
+		sleep 3
+	done
+	evt terminal
 	mon "sendkey ctrl-alt-t"
-	sleep 20
-	for k in a i d e ret; do mon "sendkey $k"; sleep 1; done
+	sleep 15
+	taper "aide"
 	sleep 8
 	mon "screendump sortie/capture-terminal.ppm"
+	evt fin
 	mon "quit"
 	sleep 5; kill "$PID" 2>/dev/null || true; wait "$PID" || true
-	echo "Captures : sortie/capture-qemu.ppm sortie/capture-terminal.ppm"
+	echo "Captures et trafic : sortie/capture-*.ppm sortie/trafic.pcap sortie/chronologie.txt"
 else
 	qemu-system-x86_64 "$@"
 fi

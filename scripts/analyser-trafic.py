@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Analyse le trafic réel de la VM de test (sortie/trafic.pcap) avec tshark.
+
+Usage : python3 analyser-trafic.py sortie/trafic.pcap sortie/chronologie.txt > rapport.md
+Échoue (code 1) si le système parle à Internet avant qu'une appli soit lancée, si une requête DHCP
+contient le nom de la machine ou un identifiant de fabricant, ou si l'adresse MAC n'est pas aléatoire.
+"""
+import subprocess
+import sys
+
+PCAP, CHRONO = sys.argv[1], sys.argv[2]
+MAC_QEMU = "52:54:00:12:34:56"          # adresse de la carte virtuelle : jamais vue si la MAC est aléatoire
+LOCAL = ("10.0.2.", "fec0:", "0.0.0.0", "255.255.255.255", "224.", "239.", "ff02:", "fe80:")
+
+
+def tshark(filtre, *champs):
+    cmd = ["tshark", "-r", PCAP, "-Y", filtre, "-T", "fields", "-E", "separator=\t"]
+    for c in champs:
+        cmd += ["-e", c]
+    out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+    return [l.split("\t") for l in out.splitlines() if l.strip()]
+
+
+evts = []
+for l in open(CHRONO):
+    t, nom = l.split(maxsplit=1)
+    evts.append((int(t), nom.strip()))
+
+
+def phase(t):
+    nom = evts[0][1]
+    for te, n in evts:
+        if t >= te:
+            nom = n
+    return nom
+
+
+ech = []
+print("# Trafic réseau réel de la VM T2OS\n")
+macs = sorted({m for (m,) in tshark("eth", "eth.src") if m and m != "52:55:0a:00:02:02"})
+print(f"Adresses MAC émises par la VM : {', '.join(macs) or 'aucune'}")
+if MAC_QEMU in macs:
+    ech.append(f"l'adresse MAC réelle de la carte ({MAC_QEMU}) est visible : pas aléatoire")
+
+dhcp = tshark("dhcp.option.dhcp == 1 || dhcp.option.dhcp == 3",
+              "dhcp.option.hostname", "dhcp.option.vendor_class_id", "dhcp.option.fqdn.name")
+print(f"Requêtes DHCP : {len(dhcp)}")
+for h in dhcp:
+    if any(x for x in h):
+        ech.append(f"DHCP révèle : {' / '.join(x for x in h if x)}")
+
+lignes = []
+for t, nom in tshark("dns.flags.response == 0", "frame.time_epoch", "dns.qry.name"):
+    lignes.append((float(t), "DNS", nom))
+for t, dst, port in tshark("tcp.flags.syn == 1 && tcp.flags.ack == 0", "frame.time_epoch", "ip.dst", "tcp.dstport"):
+    if not dst.startswith(LOCAL):
+        lignes.append((float(t), "TCP", f"{dst}:{port}"))
+for t, dst, port in tshark("udp && !dns && !dhcp && !dhcpv6 && !mdns", "frame.time_epoch", "ip.dst", "udp.dstport"):
+    if dst and not dst.startswith(LOCAL):
+        lignes.append((float(t), "UDP", f"{dst}:{port}"))
+
+par_phase = {}
+for t, proto, quoi in sorted(lignes):
+    par_phase.setdefault(phase(t), set()).add(f"{proto} {quoi}")
+
+print("\n| Moment | Connexions vers l'extérieur |\n|---|---|")
+for _, nom in evts:
+    c = sorted(par_phase.get(nom, ()))
+    print(f"| {nom} | {'<br>'.join(c) if c else 'aucune'} |")
+    if nom in ("demarrage", "bureau") and c:
+        ech.append(f"le système contacte Internet sans qu'on lance d'appli ({nom}) : {', '.join(c)}")
+
+print()
+if ech:
+    print("## ÉCHEC\n")
+    for e in ech:
+        print(f"- {e}")
+    sys.exit(1)
+print("Aucune fuite : rien ne sort avant qu'une appli soit lancée, DHCP sans nom ni fabricant, MAC aléatoire.")
