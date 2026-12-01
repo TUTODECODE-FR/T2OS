@@ -10,8 +10,45 @@
     "SearchSuggestEnabled": false,
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
-    "FirefoxHome": { "SponsoredTopSites": false, "SponsoredPocket": false, "Pocket": false, "Locked": false },
-    "UserMessaging": { "ExtensionRecommendations": false, "FeatureRecommendations": false, "SkipOnboarding": true, "MoreFromMozilla": false, "Locked": false },
-    "Homepage": { "URL": "file:///usr/share/doc/t2os/index.html", "StartPage": "homepage" }
+    "FirefoxHome": {
+      "SponsoredTopSites": false,
+      "SponsoredPocket": false,
+      "Pocket": false,
+      "Locked": false
+    },
+    "UserMessaging": {
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "SkipOnboarding": true,
+      "MoreFromMozilla": false,
+      "Locked": false
+    },
+    "Homepage": {
+      "URL": "file:///usr/share/doc/t2os/index.html",
+      "StartPage": "homepage"
+    },
+    "DisableFirefoxAccounts": true,
+    "EnableTrackingProtection": {
+      "Value": true,
+      "Locked": false,
+      "Cryptomining": true,
+      "Fingerprinting": true,
+      "EmailTracking": true
+    },
+    "Cookies": {
+      "Behavior": "reject-tracker-and-partition-foreign",
+      "Locked": false
+    },
+    "HttpsOnlyMode": "enabled",
+    "FirefoxSuggest": {
+      "WebSuggestions": false,
+      "SponsoredSuggestions": false,
+      "ImproveSuggest": false,
+      "Locked": false
+    },
+    "SearchEngines": {
+      "Default": "DuckDuckGo"
+    },
+    "OfferToSaveLogins": false
   }
 }

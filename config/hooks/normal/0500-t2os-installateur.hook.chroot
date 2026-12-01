@@ -16,6 +16,19 @@ if [ -f "$U" ] && ! grep -q 'name: wireshark' "$U"; then
 	sed -i '/^defaultGroups:/a\    - name: wireshark\n      must_exist: false\n      system: true\n    - name: libvirt\n      must_exist: false\n      system: true\n    - name: kvm\n      must_exist: false\n      system: true' "$U"
 fi
 
+# Nom de machine neutre « t2os » (par défaut Calamares y met le prénom de l'utilisateur, visible sur le réseau)
+if [ -f "$U" ]; then
+	if grep -q '^hostname:' "$U"; then
+		if grep -q '^ *template:' "$U"; then
+			sed -i 's|^\( *\)template:.*|\1template: "t2os"|' "$U"
+		else
+			sed -i '/^hostname:/a\    template: "t2os"' "$U"
+		fi
+	else
+		printf 'hostname:\n    location: EtcFile\n    writeHostsFile: true\n    template: "t2os"\n' >> "$U"
+	fi
+fi
+
 # Le lanceur de bureau de l'installateur, en français
 for f in /usr/share/applications/*install-debian.desktop /etc/skel/Desktop/*install-debian.desktop; do
 	[ -f "$f" ] || continue

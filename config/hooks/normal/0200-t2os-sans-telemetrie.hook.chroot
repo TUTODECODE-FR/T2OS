@@ -25,3 +25,21 @@ if [ -d /usr/lib/firefox-esr ]; then
 	mkdir -p /usr/lib/firefox-esr/distribution
 	cp /etc/firefox/policies/policies.json /usr/lib/firefox-esr/distribution/policies.json
 fi
+
+# 6. Réseau anonyme : adresse MAC aléatoire, nom de machine jamais envoyé au DHCP, IPv6 temporaire.
+cat > /etc/NetworkManager/conf.d/91-t2os-vie-privee.conf <<'CONF'
+[device]
+wifi.scan-rand-mac-address=yes
+
+[connection]
+wifi.cloned-mac-address=random
+ethernet.cloned-mac-address=random
+ipv4.dhcp-send-hostname=false
+ipv6.dhcp-send-hostname=false
+ipv6.ip6-privacy=2
+CONF
+
+# 7. Rien qui annonce la machine sur le réseau local ni ne cherche sa position.
+for s in avahi-daemon.service avahi-daemon.socket cups-browsed.service geoclue.service; do
+	systemctl mask "$s" 2>/dev/null || true
+done

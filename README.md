@@ -39,7 +39,7 @@ Comme Kali, deux usages :
   `sudo systemctl start ssh` / `sudo systemctl start named`.
 - Installation sur disque : icône « Installer T2OS ». Fonctionne sans Internet.
 
-## Aucune télémétrie
+## Aucune télémétrie, rien sur vous
 
 - popularity-contest, apport, whoopsie, kerneloops… interdits par épinglage apt
   (`config/includes.chroot_before_packages/etc/apt/preferences.d/`) et retirés s'ils apparaissent.
@@ -49,8 +49,13 @@ Comme Kali, deux usages :
     `sudo systemctl unmask --now systemd-timesyncd`) ;
   - pas de téléchargement apt en tâche de fond (`apt-daily` masqué) ;
   - Calamares sans géolocalisation par IP ni test d'accès Internet.
-- Firefox : télémétrie, études, Pocket et suggestions désactivées par politique
-  (Firefox reste un navigateur : il contacte les sites qu'on visite).
+- Le réseau ne vous identifie pas : adresse MAC aléatoire (Wi-Fi et Ethernet), nom de machine jamais
+  envoyé au serveur DHCP, adresses IPv6 temporaires, pas d'annonce sur le réseau local (avahi, cups-browsed
+  masqués) ni de géolocalisation (geoclue masqué). Nom de machine proposé à l'installation : `t2os`, sans prénom.
+- Pas d'historique des fichiers récents (GTK, menu Whisker).
+- Firefox : télémétrie, études, Pocket, suggestions et compte Firefox désactivés ; protection renforcée
+  contre le pistage, HTTPS uniquement, DuckDuckGo par défaut (Firefox reste un navigateur : il contacte
+  les sites qu'on visite ; la navigation sécurisée de Firefox reste active).
 
 ## Construire l'ISO
 
