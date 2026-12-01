@@ -89,3 +89,7 @@ if [ -d /usr/lib/firefox-esr ]; then
 		> /usr/lib/firefox-esr/defaults/pref/t2os-autoconfig.js
 	cp /etc/firefox/t2os.cfg /usr/lib/firefox-esr/t2os.cfg
 fi
+
+# 11. Service Tor du système (installé avec torbrowser-launcher) : coupé. Il se connectait au réseau
+#     Tor dès le démarrage (vu dans le trafic réel) ; Tor Browser a son propre Tor, lancé avec lui.
+systemctl mask tor.service tor@default.service 2>/dev/null || true
