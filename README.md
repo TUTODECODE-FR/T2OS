@@ -15,7 +15,8 @@ sélection d'outils. Les mises à jour de sécurité viennent de Debian (`sudo a
 | Applis TUTODECODE | **T2DECODE**, **TDC Studio**, client **T2C Phantom** (version de test), dans `/opt/tutodecode` |
 | Réseau | nmap, Wireshark/tshark, tcpdump, bind9 + outils DNS (dig), iproute2, iptables, nftables, OpenSSH, netcat, traceroute, mtr, curl, whois, ethtool |
 | Virtualisation | QEMU, OVMF (UEFI), libvirt, virt-manager (pour lancer pfSense, etc.) |
-| Divers | git, Firefox ESR (politiques sans télémétrie), installateur Calamares |
+| Vie privée | Firefox ESR durci + uBlock Origin, Tor Browser, RiseupVPN, WireGuard/OpenVPN, mat2, DNS chiffré |
+| Divers | git, installateur Calamares |
 
 **Aucune image pfSense n'est fournie** (licence et taille) : la télécharger sur le site de Netgate puis la
 lancer dans virt-manager.
@@ -39,58 +40,130 @@ Comme Kali, deux usages :
   `sudo systemctl start ssh` / `sudo systemctl start named`.
 - Installation sur disque : icône « Installer T2OS ». Fonctionne sans Internet.
 
-## Aucune télémétrie, rien sur vous
+## Vie privée et sécurité
 
-- popularity-contest, apport, whoopsie, kerneloops… interdits par épinglage apt
-  (`config/includes.chroot_before_packages/etc/apt/preferences.d/`) et retirés s'ils apparaissent.
-- Rien ne contacte de service tiers au démarrage :
-  - NetworkManager sans test de connectivité ;
-  - pas de synchro NTP automatique (`systemd-timesyncd` masqué ; pour la réactiver :
-    `sudo systemctl unmask --now systemd-timesyncd`) ;
-  - pas de téléchargement apt en tâche de fond (`apt-daily` masqué) ;
-  - Calamares sans géolocalisation par IP ni test d'accès Internet.
-- Le réseau ne vous identifie pas : adresse MAC aléatoire (Wi-Fi et Ethernet), nom de machine jamais
-  envoyé au serveur DHCP, adresses IPv6 temporaires, pas d'annonce sur le réseau local (avahi, cups-browsed
-  masqués) ni de géolocalisation (geoclue masqué). Nom de machine proposé à l'installation : `t2os`, sans prénom.
-- Pas d'historique des fichiers récents (GTK, menu Whisker).
-- Firefox : télémétrie, études, Pocket, suggestions et compte Firefox désactivés ; protection renforcée
-  contre le pistage et l'empreinte du navigateur (fingerprintingProtection : les sites gardent le thème
-  clair/sombre du système ; WebGL coupé, WebRTC sans IP locale),
-  HTTPS uniquement, DuckDuckGo par défaut, ni géolocalisation, ni préchargement, ni navigation sécurisée
-  Google, ni notifications push (Firefox reste un navigateur : il contacte les sites qu'on visite).
-- Ni la marque du PC ni l'identifiant fixe de la machine ne sortent : MAC aléatoire, identifiant DHCP tiré
-  de cette MAC, aucun nom de machine envoyé.
+Objectif : **un PC ordinaire, qui ne dit rien sur lui ni sur son utilisateur, et le plus difficile possible
+à remonter**. Principe retenu (Tor Project, Tails, Kicksecure) : se fondre dans la masse plutôt que
+d'empiler des réglages rares. T2OS ressemble donc à un **Debian + Firefox ordinaire** ; pour cacher
+son adresse IP, il y a Tor Browser et des VPN. Rien ne prétend rendre « intraçable » : voir
+[Faiblesses connues](#faiblesses-connues).
+
+### Le PC ne dit rien sur lui
+- **Adresse MAC aléatoire** à chaque connexion (Ethernet et Wi-Fi) : ni la marque de la carte ni celle du PC.
+- **Nom de machine** neutre (`pc`), **jamais envoyé** au réseau ; identifiant DHCP tiré de la MAC aléatoire ;
+  adresses IPv6 temporaires. Profil filaire dédié (`filaire.nmconnection`).
+- **Aucune annonce** sur le réseau local : avahi (mDNS), cups-browsed, LLMNR coupés ; Bluetooth coupé
+  (`sudo systemctl unmask --now bluetooth` pour le rallumer) ; géolocalisation (geoclue) coupée.
+- **Aucune télémétrie** : popularity-contest, apport, whoopsie, kerneloops interdits par épinglage apt ;
+  pas de test de connectivité NetworkManager ; pas de téléchargement apt en tâche de fond ; Calamares
+  sans géolocalisation par IP. **Au démarrage, seules sortent l'heure (NTP) et sa requête DNS chiffrée.**
+- **apt en HTTPS** (`deb.debian.org`) : le fournisseur d'accès ne voit plus quels paquets sont installés.
+- Nom affiché par défaut « Utilisateur » (repris par git et ssh), nom de machine `pc` proposé à l'installation.
+
+### Ce que voit le réseau
 - **DNS chiffré pour tout le système** (Firefox compris) : DNS-over-TLS vers DNS4EU (UE), AdGuard sans filtre
-  (Chypre) et UncensoredDNS (Danemark), avec bascule automatique ; aucun repli en clair. Le réseau local et le
-  fournisseur d'accès ne voient plus les sites demandés (les sites ne voient jamais le DNS utilisé).
+  (Chypre) et UncensoredDNS (Danemark), bascule automatique, **aucun repli en clair**. Le réseau local et le
+  fournisseur d'accès ne voient plus les sites demandés (les sites, eux, ne voient jamais le DNS utilisé).
   Quad9 ne répond plus en France depuis le 24/11/2026. Réseau qui bloque le DNS chiffré : `t2os-dns fai`
-  (retour : `t2os-dns chiffre`). La CI échoue si une requête DNS en clair sort de la VM.
-- **Firefox** : uBlock Origin installé ; cookies, historique et cache effacés à la fermeture.
-- **Tor Browser** (dans son bac à sable) pour cacher son adresse IP : téléchargé et vérifié au premier lancement.
-- Journaux système en mémoire seulement (rien gardé sur le disque après l'arrêt).
-- **Vérifié pour de vrai** en CI : l'ISO démarre dans une VM QEMU, chaque appli y est lancée, tout le trafic
-  réseau est enregistré et analysé (`scripts/analyser-trafic.py`) ; la CI échoue si le système contacte
-  Internet sans qu'on lance d'appli, si le DHCP révèle le nom de la machine ou si la MAC n'est pas aléatoire.
+  (retour : `t2os-dns chiffre`).
+- **Heure synchronisée** (systemd-timesyncd, comme tout Debian) : une horloge fausse se repère côté serveur.
+- Pile réseau Linux laissée par défaut (horodatage TCP compris) : la déguiser rendrait le PC plus rare.
 
-## Bacs à sable et durcissement (inspirés de GrapheneOS)
+### Navigateur
+- **Firefox ESR** : protection renforcée contre le pistage (catégorie stricte : cookies cloisonnés,
+  protection contre l'empreinte), **uBlock Origin**, HTTPS uniquement, DuckDuckGo, WebRTC sans IP locale ;
+  télémétrie, études Normandy, Pocket, suggestions, compte Firefox, greffons Google (OpenH264/Widevine),
+  détection de région, navigation sécurisée Google et notifications push coupés ; **cookies, historique et
+  cache effacés à la fermeture**. Pas de `resistFingerprinting` ni d'user-agent modifié (réglages rares).
+- **Tor Browser** (dans son bac à sable) : **cache l'adresse IP** et donne la même empreinte à tous ses
+  utilisateurs. Téléchargé et vérifié (signature du projet Tor) au premier lancement. Le service Tor du
+  système reste coupé (il se connectait au réseau Tor dès le démarrage).
 
-- **Chaque appli dans son bac à sable** (bubblewrap) : T2DECODE, TDC Studio, T2C Phantom et Firefox voient
-  le système en lecture seule et un dossier personnel privé (`~/.local/share/t2os/bacs/<appli>`). Ni tes
-  fichiers, ni les autres applis, ni la marque du PC (`/sys/class/dmi` masqué), ni l'identifiant de la
-  machine (machine-id propre à chaque appli). Seul dossier partagé : `~/Documents/<appli>`
-  (et `~/Téléchargements` pour Firefox).
-- **Permissions demandées à l'OS** : réseau, son et micro, caméra sont coupés par défaut. Au lancement,
-  T2OS demande « Toujours autoriser / Cette fois seulement / Refuser ». Sans la permission réseau,
-  l'appli n'a aucune interface réseau, même locale. Changer d'avis : Paramètres → **Permissions des applis**.
-  Ce que chaque appli peut demander : `/etc/t2os/applis/<appli>.conf`.
-- **Bus D-Bus filtré** (xdg-dbus-proxy) : notifications seulement, plus le trousseau pour T2DECODE.
-- **Allocateur mémoire durci de GrapheneOS** (hardened_malloc, variante light) dans les bacs à sable,
-  compilé depuis une révision épinglée.
-- **Noyau durci** : mémoire effacée à l'allocation et à la libération, fusion de caches interdite,
-  adresses du noyau cachées, ptrace interdit entre applis (`sudo sysctl kernel.yama.ptrace_scope=1`
-  pour gdb/strace), BPF non privilégié et kexec coupés, pas d'horodatage TCP.
-- Vérifié en VM réelle par la CI : `t2os-lancer --essai <appli>` contrôle l'isolement, et le trafic
-  enregistré prouve qu'une appli sans permission réseau n'envoie rien.
+### VPN gratuits
+- **RiseupVPN** (préinstallé) : gratuit, **sans compte**, géré par le collectif Riseup, pas de journaux
+  d'IP ; débit limité. Menu → RiseupVPN.
+- **Proton VPN gratuit** (Suisse) : données illimitées, sans journaux, quelques pays ; compte nécessaire.
+  Importer sa configuration WireGuard : Paramètres → Réseau → « + » → importer (WireGuard et OpenVPN
+  sont pris en charge).
+- Un VPN cache l'IP aux sites visités, mais **le fournisseur du VPN voit tout ce que voyait le
+  fournisseur d'accès** : c'est un déplacement de confiance, pas de l'anonymat (pour ça : Tor Browser).
+
+### Chaque appli dans son bac à sable (inspiré de GrapheneOS)
+- **bubblewrap** : T2DECODE, TDC Studio, T2C Phantom, Firefox et Tor Browser voient le système en lecture
+  seule et un dossier personnel privé (`~/.local/share/t2os/bacs/<appli>`) ; ni tes fichiers, ni les autres
+  applis, ni la marque du PC (`/sys/class/dmi` masqué), ni l'identifiant de la machine (machine-id propre à
+  chaque appli). Seul dossier partagé : `~/Documents/<appli>` (et `~/Téléchargements`).
+- **Permissions demandées à l'OS** : réseau, son et micro, caméra coupés par défaut ; au lancement, T2OS
+  demande « Toujours autoriser / Cette fois seulement / Refuser ». Sans la permission réseau, l'appli n'a
+  aucune interface réseau, même locale. Paramètres → **Permissions des applis**. Ce que chaque appli peut
+  demander : `/etc/t2os/applis/<appli>.conf`.
+- **D-Bus filtré** (xdg-dbus-proxy) : notifications seulement, plus le trousseau pour T2DECODE.
+- **hardened_malloc** (allocateur mémoire durci de GrapheneOS, variante light) dans les bacs à sable.
+
+### Système durci
+- **Noyau** : mémoire effacée à l'allocation et à la libération (`init_on_alloc`, `init_on_free`), fusion
+  de caches interdite, adresses du noyau cachées, ptrace interdit entre applis
+  (`sudo sysctl kernel.yama.ptrace_scope=1` pour gdb/strace), BPF non privilégié, kexec et userfaultfd coupés.
+- **Pas de vidage mémoire sur le disque** (core dumps coupés) ; journaux système en mémoire seulement.
+- **Pas de swap par défaut** à l'installation ; chiffrement **LUKS2** proposé par l'installeur.
+- Serveurs SSH et DNS (bind9) installés **mais arrêtés** (mot de passe live public).
+- Verrouillage de l'écran (light-locker), historique des fichiers récents désactivé.
+
+### Fichiers
+- **Persistance chiffrée** sur la clé USB (LUKS2, phrase de passe à chaque démarrage).
+- **Nettoyer les métadonnées** avant de partager un fichier : clic droit dans le gestionnaire de fichiers →
+  « Nettoyer les métadonnées (mat2) » (auteur, appareil photo, position GPS…).
+
+### Vérifié pour de vrai (CI)
+À chaque modification, les deux éditions démarrent dans une VM QEMU ; chaque appli y est lancée, tout le
+trafic réseau est enregistré et analysé (`scripts/analyser-trafic.py`). La CI échoue si :
+le système contacte Internet sans qu'on lance d'appli (hors heure et DNS chiffré), une requête DNS part en
+clair, le DNS du système ne marche pas, le DHCP révèle le nom ou le fabricant, la MAC n'est pas aléatoire,
+une appli sans permission réseau envoie quelque chose, un essai d'isolement échoue
+(`t2os-lancer --essai <appli>`), ou la persistance chiffrée de la clé ne garde pas un fichier après deux
+redémarrages.
+
+## Ce que voit l'extérieur
+
+| Qui | Voit | Ne voit pas |
+|---|---|---|
+| Réseau local (Wi-Fi, box) | une machine Linux, le volume et les heures de trafic | la vraie MAC, la marque, le nom de machine, les sites demandés (DNS chiffré), le contenu HTTPS |
+| Fournisseur d'accès | **ton IP (donc ton abonnement)**, les noms de sites dans les connexions TLS (SNI), les heures | les requêtes DNS, le contenu HTTPS, les paquets installés ; ce que tu fais dans Tor (seulement que tu utilises Tor) |
+| Site web (Firefox) | **ton IP**, « Firefox ESR sous Linux », la langue, le fuseau, une taille d'écran approximative, tes comptes | la marque du PC, ton IP locale, la plupart des traqueurs ; pas de cookies d'une session à l'autre |
+| Site web (Tor Browser) | une IP du réseau Tor, une empreinte identique à tous les utilisateurs de Tor | ton IP, ton pays, ton fournisseur |
+| Enquête (réquisition) | avec Firefox : site → IP → fournisseur → **ton nom** ; tes comptes ; tes habitudes | avec Tor Browser, pas de remontée par l'IP |
+| Quelqu'un qui a le PC | clé sans persistance : rien ; disque non chiffré : tout | persistance chiffrée et disque chiffré : rien sans la phrase de passe |
+
+## Faiblesses connues
+
+Honnêtement, ce que T2OS **ne protège pas** :
+- **L'adresse IP avec Firefox.** Un site voit ton IP, et ton fournisseur d'accès peut dire qui tu es. Pour
+  cacher l'IP : Tor Browser (ou un VPN, en lui faisant confiance).
+- **Les comptes et les habitudes.** Se connecter une fois à un compte personnel, écrire de la même façon,
+  aux mêmes heures, sur les mêmes sites : aucun système ne protège de ça.
+- **Le nom des sites dans les connexions HTTPS (SNI)** reste visible du fournisseur d'accès tant que le site
+  ne propose pas l'ECH.
+- **Firefox ESR sous Linux en français est une combinaison rare** : elle peut aider un site à te reconnaître
+  d'une visite à l'autre. Seul Tor Browser donne une empreinte commune à tous.
+- **Le PC est reconnaissable comme un Linux** (DHCP, pile TCP, TLS) ; le déguiser en Windows serait
+  incohérent et donc plus repérable.
+- **Le DNS chiffré est visible comme tel** (connexion vers le port 853) et peut être bloqué par certains
+  réseaux (`t2os-dns fai`). Les services DNS choisis peuvent devoir bloquer des sites sur décision de justice.
+- **Pas de mode « tout par Tor » pour tout le système** (comme Tails) : seul Tor Browser passe par Tor ; les
+  autres applis et les outils du lab utilisent la connexion normale.
+- **Mémoire vive** : le noyau efface la mémoire libérée, mais pas toute la mémoire à l'extinction comme Tails
+  (une attaque à froid juste après l'arrêt reste théoriquement possible).
+- **Disque installé non chiffré par défaut** : il faut cocher « Chiffrer le système » dans l'installeur
+  (Calamares ne permet pas de le cocher d'office). Sans ça, quelqu'un qui a le PC lit tout.
+- **Pas de mode « sans traces » pour la version installée** (prévu) : seule la clé USB oublie tout.
+- **Session live : mot de passe public** (`t2os`) ; le verrouillage d'écran n'y protège rien.
+- **Démarrage non vérifié de bout en bout** (contrairement à GrapheneOS sur Pixel) : quelqu'un qui a accès
+  à la clé ou au PC peut la modifier.
+- **Les bacs à sable ne sont pas des machines virtuelles** (contrairement à Qubes OS) : une faille du noyau
+  permet d'en sortir.
+- **Les applis TUTODECODE contactent GitHub** pour vérifier leurs mises à jour quand elles ont la permission
+  réseau (T2DECODE s'annonce avec son nom) : à refuser si on ne veut pas de ce contact.
+- **Version de test** : T2OS n'a pas été audité par un tiers.
 
 ## Deux éditions
 
@@ -99,10 +172,10 @@ Comme Kali, deux usages :
 | Usage | Installer T2OS sur le disque, comme Ubuntu | Clé USB à emporter |
 | Au démarrage | Fenêtre « Essayer T2OS / Installer T2OS » | Bureau directement |
 | Applis | Choisies pendant l'installation : complète, sans les outils du lab, ou minimale | Toutes |
-| Fichiers gardés | Sur le disque installé | Sur la clé, après « Garder mes fichiers sur la clé » (partition `T2OS-donnees`, persistance live-boot) |
+| Fichiers gardés | Sur le disque installé (chiffré si coché à l'installation) | Rien par défaut (tout est oublié à l'arrêt) ; ou sur la clé, **chiffrés**, après « Garder mes fichiers sur la clé » (partition LUKS2 `T2OS-donnees`) |
 
 Construire : `EDITION=installation sh build.sh` ou `EDITION=live sh build.sh`. La CI construit et teste
-les deux (la clé USB est simulée : persistance créée, redémarrage, fichier retrouvé).
+les deux (la clé USB est simulée : persistance chiffrée créée, phrase de passe saisie au démarrage, fichier retrouvé).
 
 ## Construire l'ISO
 

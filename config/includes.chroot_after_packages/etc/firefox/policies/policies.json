@@ -5,7 +5,6 @@
     "DisablePocket": true,
     "DisableFeedbackCommands": true,
     "DontCheckDefaultBrowser": true,
-    "CaptivePortal": false,
     "NetworkPrediction": false,
     "SearchSuggestEnabled": false,
     "OverrideFirstRunPage": "",
@@ -148,12 +147,8 @@
         "Value": true,
         "Status": "default"
       },
-      "webgl.disabled": {
-        "Value": true,
-        "Status": "default"
-      },
-      "privacy.fingerprintingProtection": {
-        "Value": true,
+      "browser.contentblocking.category": {
+        "Value": "strict",
         "Status": "default"
       }
     },

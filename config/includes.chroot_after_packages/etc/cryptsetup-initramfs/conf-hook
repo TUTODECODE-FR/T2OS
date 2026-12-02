@@ -1,0 +1,2 @@
+# T2OS : cryptsetup dans l'initramfs pour ouvrir la persistance chiffrée de la clé USB (live-boot)
+CRYPTSETUP=y

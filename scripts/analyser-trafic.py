@@ -69,8 +69,10 @@ print("\n| Moment | Connexions vers l'extérieur |\n|---|---|")
 for _, nom in evts:
     c = sorted(par_phase.get(nom, ()))
     print(f"| {nom} | {'<br>'.join(c) if c else 'aucune'} |")
-    if nom in ("demarrage", "bureau") and c:
-        ech.append(f"le système contacte Internet sans qu'on lance d'appli ({nom}) : {', '.join(c)}")
+    # Au démarrage, seuls sont permis : l'heure (NTP, UDP 123) et le DNS chiffré qu'elle utilise (TCP 853)
+    c_hors = [x for x in c if not (x.endswith(":123") or x.endswith(":853"))]
+    if nom in ("demarrage", "bureau") and c_hors:
+        ech.append(f"le système contacte Internet sans qu'on lance d'appli ({nom}) : {', '.join(c_hors)}")
     if nom in SANS_RESEAU and c:
         ech.append(f"{nom} n'a pas la permission réseau mais a parlé à Internet : {', '.join(c)}")
 

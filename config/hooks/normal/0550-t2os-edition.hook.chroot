@@ -45,3 +45,13 @@ lignes.insert(k, lignes[k].replace("umount", "contextualprocess@applis"))
 open(p, "w", encoding="utf-8").write("\n".join(lignes))
 PY
 grep -q 'packagechooser@applis' "$S" && grep -q 'contextualprocess@applis' "$S"
+
+# Partitionnement : pas de swap par défaut (la mémoire d'une session ne doit pas finir en clair sur
+# le disque), chiffrement LUKS2 quand l'utilisateur coche « Chiffrer le système »
+P=/etc/calamares/modules/partition.conf
+if [ -f "$P" ]; then
+	for kv in "initialSwapChoice: none" "luksGeneration: luks2"; do
+		k=${kv%%:*}
+		if grep -q "^$k:" "$P"; then sed -i "s|^$k:.*|$kv|" "$P"; else echo "$kv" >> "$P"; fi
+	done
+fi

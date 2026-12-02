@@ -9,9 +9,8 @@ for p in popularity-contest apport apport-gtk whoopsie kerneloops ubuntu-report 
 	fi
 done
 
-# 2. Pas de synchronisation NTP automatique (contacte debian.pool.ntp.org au démarrage).
-#    Pour la réactiver : sudo systemctl unmask --now systemd-timesyncd
-systemctl mask systemd-timesyncd.service 2>/dev/null || true
+# 2. Heure synchronisée (systemd-timesyncd, comme tout Debian) : une horloge fausse se repère côté
+#    serveur et casse le HTTPS. Ne révèle que « Debian », déjà visible.
 
 # 3. Pas de téléchargement apt en tâche de fond (apt-daily) : les mises à jour se lancent à la main.
 systemctl mask apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
@@ -93,3 +92,6 @@ fi
 # 11. Service Tor du système (installé avec torbrowser-launcher) : coupé. Il se connectait au réseau
 #     Tor dès le démarrage (vu dans le trafic réel) ; Tor Browser a son propre Tor, lancé avec lui.
 systemctl mask tor.service tor@default.service 2>/dev/null || true
+
+# 12. Bluetooth coupé par défaut (émet une adresse et un nom) : sudo systemctl unmask --now bluetooth
+systemctl mask bluetooth.service 2>/dev/null || true

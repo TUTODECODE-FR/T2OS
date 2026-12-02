@@ -13,3 +13,10 @@ xdg-dbus-proxy
 zenity
 webext-ublock-origin-firefox
 torbrowser-launcher
+cryptsetup
+cryptsetup-initramfs
+wireguard-tools
+network-manager-openvpn-gnome
+mat2
+light-locker
+riseup-vpn

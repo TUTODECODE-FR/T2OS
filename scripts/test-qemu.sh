@@ -25,6 +25,7 @@ done
 case $ISO in *t2os-live-*) USB=true ;; esac
 EDITION=installation
 $USB && EDITION=live
+PHRASE=essai-persistance
 
 ACCEL=tcg CPU=max
 [ -w /dev/kvm ] && ACCEL=kvm CPU=host
@@ -60,7 +61,7 @@ if $CAPTURE; then
 	PID=$!
 	mon() { printf '%s\n' "$@" | timeout 10 nc -N -U "$MON" >/dev/null 2>&1 || true; }
 	# Tape une commande sur le clavier AZERTY de T2OS (sendkey envoie des touches QWERTY)
-	taper() {
+	touches() {
 		s=$1
 		while [ -n "$s" ]; do
 			c=${s%"${s#?}"}; s=${s#?}
@@ -72,7 +73,13 @@ if $CAPTURE; then
 			esac
 			mon "sendkey $k"
 		done
-		mon "sendkey ret"
+	}
+	taper() { touches "$1"; mon "sendkey ret"; }
+	# Phrase de passe de la persistance chiffrée : saisie plusieurs fois pendant le démarrage
+	# (l'invite apparaît après un délai variable ; les saisies en trop arrivent sur le bureau vide)
+	deverrouiller() {
+		for _ in 1 2 3 4 5 6; do sleep 30; taper "$PHRASE"; done
+		sleep "${DELAI:-600}"
 	}
 	sleep "${DELAI:-600}"
 	evt bureau
@@ -140,11 +147,17 @@ if $CAPTURE; then
 		sleep 8
 		mon "screendump sortie/capture-persistance-demande.ppm"
 		mon "sendkey ret"
-		sleep 25
+		sleep 8
+		# Phrase de passe (deux champs) puis création de la partition chiffrée
+		touches "$PHRASE"
+		mon "sendkey tab"
+		taper "$PHRASE"
+		sleep 40
+		mon "screendump sortie/capture-persistance-chiffree.ppm"
 		mon "sendkey ret"
 		sleep 3
 		taper "sudo reboot"
-		sleep "${DELAI:-600}"
+		deverrouiller
 		# 2e démarrage : la persistance est active, on y écrit un fichier témoin
 		mon "sendkey ctrl-alt-t"
 		sleep 15
@@ -153,15 +166,13 @@ if $CAPTURE; then
 		taper "sync"
 		sleep 2
 		taper "sudo reboot"
-		sleep "${DELAI:-600}"
+		deverrouiller
 		# 3e démarrage : le fichier doit être là
 		mon "sendkey ctrl-alt-t"
 		sleep 15
 		taper "ls -l persistance-ok"
 		sleep 5
-		taper "findmnt -no source,target /run/live/persistence/sda3"
-		sleep 5
-		taper "lsblk -o name,label,size"
+		taper "lsblk -o name,type,label,fstype"
 		sleep 5
 		mon "screendump sortie/capture-persistance.ppm"
 	fi

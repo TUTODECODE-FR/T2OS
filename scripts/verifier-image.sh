@@ -53,6 +53,8 @@ if [ -n "$I" ] && chroot "$C" unmkinitramfs "/$I" "$X" 2>/dev/null \
 else
 	echec "initrd : le watermark Plymouth n'est pas le logo T2OS"
 fi
+# Persistance chiffrée : cryptsetup doit être dans l'initrd (live-boot ouvre la partition LUKS au démarrage)
+if find "$C$X" -name cryptsetup -type f | grep -q .; then echo "ok   initrd : cryptsetup (persistance chiffrée)"; else echec "initrd : cryptsetup absent, la persistance chiffrée ne s'ouvrira pas"; fi
 rm -rf "$C$X"
 
 echo "== Photo de profil par défaut"
@@ -91,7 +93,7 @@ echo "== Édition $E"
 if [ "$E" = live ]; then
 	if chroot "$C" dpkg-query -W -f='${Status}' calamares 2>/dev/null | grep -q "ok installed"; then echec "live : Calamares ne doit pas être installé"; else echo "ok   sans installeur"; fi
 	if [ -x "$C/usr/local/bin/t2os-persistance" ] && [ -f "$C/usr/share/applications/t2os-persistance.desktop" ]; then echo "ok   « Garder mes fichiers sur la clé »"; else echec "live : t2os-persistance absent"; fi
-	if grep -q "persistence-label=T2OS-donnees" config/binary 2>/dev/null || grep -rqs "persistence-label=T2OS-donnees" binary/boot binary/isolinux 2>/dev/null; then echo "ok   démarrage avec persistance"; else echec "live : option persistence absente du menu de démarrage"; fi
+	if grep -rqs "persistence-encryption=luks" binary/boot binary/isolinux 2>/dev/null; then echo "ok   démarrage avec persistance chiffrée (LUKS)"; else echec "live : option persistence absente du menu de démarrage"; fi
 else
 	if grep -q 'packagechooser@applis' "$C/etc/calamares/settings.conf" && grep -q 'contextualprocess@applis' "$C/etc/calamares/settings.conf"; then echo "ok   Calamares : choix des applis"; else echec "Calamares : étape Applis absente"; fi
 	if [ -f "$C/usr/share/t2os/applis-complete.png" ] && [ -f "$C/usr/share/t2os/applis-minimale.png" ] && [ -f "$C/usr/share/t2os/calamares-logo.png" ]; then echo "ok   Calamares : images des choix d'applis"; else echec "Calamares : images des choix d'applis absentes"; fi
@@ -101,7 +103,7 @@ fi
 
 echo "== DNS chiffré, Tor, bloqueur"
 if [ -f "$C/etc/systemd/resolved.conf.d/90-t2os-dns-chiffre.conf" ] && [ -L "$C/etc/systemd/system/sysinit.target.wants/t2os-dns-lien.service" ]; then echo "ok   DNS chiffré (DoT DNS4EU)"; else echec "DNS chiffré non configuré"; fi
-for p in systemd-resolved webext-ublock-origin-firefox torbrowser-launcher; do
+for p in systemd-resolved webext-ublock-origin-firefox torbrowser-launcher riseup-vpn mat2 cryptsetup wireguard-tools; do
 	if chroot "$C" dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed"; then echo "ok   $p"; else echec "$p non installé"; fi
 done
 if [ -x "$C/usr/local/bin/torbrowser-launcher" ] && [ -f "$C/etc/t2os/applis/torbrowser.conf" ]; then echo "ok   Tor Browser dans son bac à sable"; else echec "Tor Browser : lanceur isolé absent"; fi

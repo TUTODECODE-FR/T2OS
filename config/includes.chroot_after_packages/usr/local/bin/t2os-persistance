@@ -1,7 +1,8 @@
 #!/bin/bash
 # Garder mes fichiers sur la clé (édition live de T2OS).
-# Crée, dans la place libre de la clé USB qui a démarré T2OS, une partition « T2OS-donnees »
-# (ext4, fichier persistence.conf « / union ») : au prochain démarrage, fichiers, réglages et
+# Crée, dans la place libre de la clé USB qui a démarré T2OS, une partition CHIFFRÉE « T2OS-donnees »
+# (LUKS2 + ext4, fichier persistence.conf « / union ») : au prochain démarrage, la phrase de passe est
+# demandée, puis fichiers, réglages et
 # applis installées sont gardés. Rien n'est effacé : seule la place libre après T2OS est utilisée.
 set -eu
 LABEL=T2OS-donnees
@@ -40,16 +41,32 @@ zenity --question --title="Garder mes fichiers" --width=460 \
 	--text="T2OS va créer une partition de <b>$(awk "BEGIN { printf \"%.1f\", $LIBRE_MO / 1024 }") Go</b> dans la place libre de la clé <b>$DISQUE</b> ($MODELE).\n\nT2OS lui-même n'est pas modifié et rien n'est effacé.\nAu prochain démarrage, tes fichiers et réglages seront gardés." \
 	--ok-label="Créer" --cancel-label="Annuler" 2>/dev/null || exit 0
 
+# Phrase de passe (demandée à chaque démarrage ; sans elle, les données sont illisibles)
+while true; do
+	R=$(zenity --forms --title="Phrase de passe" --width=420 \
+		--text="Choisis une phrase de passe pour chiffrer tes fichiers.\nElle sera demandée à chaque démarrage. <b>Perdue = données perdues.</b>" \
+		--add-password="Phrase de passe (8 caractères ou plus)" --add-password="Confirmer" --separator="\n" 2>/dev/null) || exit 0
+	P1=$(printf '%s\n' "$R" | sed -n 1p)
+	P2=$(printf '%s\n' "$R" | sed -n 2p)
+	if [ "${#P1}" -lt 8 ]; then dire "Phrase trop courte : au moins 8 caractères."; continue; fi
+	if [ "$P1" != "$P2" ]; then dire "Les deux phrases ne sont pas identiques."; continue; fi
+	break
+done
+
 # Partition ajoutée dans la place libre, puis formatée
 echo "$DEBUT,,L" | sudo sfdisk --append --no-reread "$DISQUE"
 sudo partx -u "$DISQUE" 2>/dev/null || sudo partprobe "$DISQUE" 2>/dev/null || true
 sleep 2
 PART=$(lsblk -lnpo NAME,TYPE "$DISQUE" | awk '$2 == "part" { p = $1 } END { print p }')
 [ -b "$PART" ] || erreur "Partition créée mais introuvable : redémarre puis relance."
-sudo mkfs.ext4 -q -F -L "$LABEL" "$PART"
+printf '%s' "$P1" | sudo cryptsetup luksFormat --type luks2 --label "$LABEL" --batch-mode --key-file=- "$PART"
+printf '%s' "$P1" | sudo cryptsetup open --key-file=- "$PART" t2os-donnees
+unset P1 P2 R
+sudo mkfs.ext4 -q -F -L "$LABEL" /dev/mapper/t2os-donnees
 M=$(mktemp -d)
-sudo mount "$PART" "$M"
+sudo mount /dev/mapper/t2os-donnees "$M"
 echo "/ union" | sudo tee "$M/persistence.conf" >/dev/null
 sudo umount "$M"
 rmdir "$M"
-dire "C'est prêt. <b>Redémarre</b> sur la clé : à partir de là, tes fichiers et réglages sont gardés."
+sudo cryptsetup close t2os-donnees
+dire "C'est prêt. <b>Redémarre</b> sur la clé : la phrase de passe sera demandée, puis tes fichiers et réglages seront gardés (chiffrés)."
