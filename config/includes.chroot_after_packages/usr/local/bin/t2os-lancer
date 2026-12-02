@@ -1,6 +1,8 @@
 #!/bin/bash
 # t2os-lancer <appli> [arguments] : lance une appli dans son bac à sable (bubblewrap).
 #   t2os-lancer --essai <appli> : vérifie l'isolement de l'appli (affiche ok / ÉCHEC).
+#   t2os-lancer --jetable <appli> : bac jetable, dossier personnel en mémoire : à la fermeture, tout
+#                                   ce que l'appli a écrit disparaît (même sur une version installée).
 #
 # L'appli voit le système en lecture seule et un dossier personnel privé
 # (~/.local/share/t2os/bacs/<appli>) ; ni tes fichiers, ni les autres applis, ni la marque du PC
@@ -10,9 +12,12 @@
 # ~/.config/t2os/permissions/<appli> (outil « Permissions des applis » pour les changer).
 set -eu
 
-ESSAI=false
-if [ "${1:-}" = "--essai" ]; then ESSAI=true; shift; fi
-ID=${1:?usage : t2os-lancer [--essai] <appli> [arguments]}
+ESSAI=false JETABLE=false
+case ${1:-} in
+	--essai) ESSAI=true; shift ;;
+	--jetable) JETABLE=true; shift ;;
+esac
+ID=${1:?usage : t2os-lancer [--essai|--jetable] <appli> [arguments]}
 shift
 CONF=/etc/t2os/applis/$ID.conf
 [ -f "$CONF" ] || { echo "t2os-lancer : appli inconnue « $ID »" >&2; exit 1; }
@@ -58,6 +63,11 @@ for p in $PERMISSIONS; do
 done
 
 BAC=$HOME/.local/share/t2os/bacs/$ID
+if $JETABLE; then
+	# Bac jetable : dossier temporaire en mémoire (/run/user), supprimé à la fermeture
+	BAC=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/t2os-jetable-$ID-XXXXXX")
+	trap 'rm -rf "$BAC"' EXIT
+fi
 mkdir -p "$BAC"
 chmod 700 "$BAC"
 # Identifiant de machine propre à l'appli : elle ne peut pas reconnaître le PC
@@ -142,11 +152,25 @@ fi
 if $ESSAI; then
 	# Essai d'isolement : un fichier secret dans le vrai dossier personnel ne doit pas être visible
 	touch "$HOME/.t2os-essai-secret"
-	A+=(--setenv VRAI_ID "$(cat /etc/machine-id)" --setenv RESEAU "${OK[reseau]:-0}")
+	# … ni un fichier de ~/Documents hors du dossier de l'appli
+	DOCS=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME/Documents")
+	mkdir -p "$DOCS" && touch "$DOCS/.t2os-essai-autre"
+	PARTAGE=""
+	[ -n "$DOCUMENTS" ] && PARTAGE="$DOCS/$DOCUMENTS"
+	A+=(--setenv VRAI_ID "$(cat /etc/machine-id)" --setenv RESEAU "${OK[reseau]:-0}"
+		--setenv DOCS "$DOCS" --setenv PARTAGE "$PARTAGE" --setenv SECRETS "$SECRETS")
 	# shellcheck disable=SC2016  # script exécuté dans le bac à sable
 	set -- /bin/bash -c '
 		r() { if eval "$2"; then echo "ok     $1"; else echo "ÉCHEC  $1"; fi; }
 		r "dossier personnel privé (fichiers de l utilisateur invisibles)" "[ ! -e ~/.t2os-essai-secret ]"
+		r "autres documents invisibles (hors Documents/<appli>)" "[ ! -e \"\$DOCS/.t2os-essai-autre\" ]"
+		if [ -n "$PARTAGE" ]; then
+			r "dossier partagé utilisable (Documents/<appli>)" "touch \"\$PARTAGE/.t2os-essai\" && rm -f \"\$PARTAGE/.t2os-essai\""
+		fi
+		r "D-Bus filtré : bureau XFCE inaccessible" "! dbus-send --session --print-reply --dest=org.xfce.SessionManager /org/xfce/SessionManager org.freedesktop.DBus.Peer.Ping >/dev/null 2>&1"
+		if [ "$SECRETS" = oui ]; then
+			r "trousseau accessible (permis pour cette appli)" "dbus-send --session --print-reply --dest=org.freedesktop.secrets /org/freedesktop/secrets org.freedesktop.DBus.Peer.Ping >/dev/null 2>&1"
+		fi
 		r "marque du PC masquée (/sys/class/dmi)" "[ ! -e /sys/class/dmi/id/sys_vendor ]"
 		r "identifiant de machine propre à l appli" "[ \"\$(cat /etc/machine-id)\" != \"\$VRAI_ID\" ]"
 		r "nom de machine neutre" "[ \"\$(cat /proc/sys/kernel/hostname)\" = pc ]"
@@ -158,7 +182,7 @@ if $ESSAI; then
 		fi
 		r "malloc durci chargé" "grep -q hardened_malloc /proc/self/maps || [ -z \"\$LD_PRELOAD\" ]"
 	'
-	trap 'rm -f "$HOME/.t2os-essai-secret"' EXIT
+	trap 'rm -f "$HOME/.t2os-essai-secret" "$DOCS/.t2os-essai-autre"' EXIT
 else
 	set -- "$COMMANDE" "$@"
 fi

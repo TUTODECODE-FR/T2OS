@@ -1,0 +1,14 @@
+#!/bin/sh
+# Wi-Fi d'hôtel, de gare ou d'école avec page de connexion (portail captif) :
+# passe un instant au DNS du réseau, ouvre la page de connexion dans un Firefox jetable
+# (rien n'est gardé), puis revient au DNS chiffré une fois connecté.
+set -eu
+sudo t2os-dns fai >/dev/null
+t2os-lancer --jetable firefox-esr --new-window "http://detectportal.firefox.com/canonical.html" &
+zenity --info --title="Connexion au Wi-Fi" --width=420 --ok-label="Je suis connecté" \
+	--text="Connecte-toi sur la page qui s'ouvre (accepter les conditions, code d'accès…).\n\nClique ensuite sur « Je suis connecté » : T2OS revient au DNS chiffré.\nSi la page affiche « Accès HTTPS uniquement », choisis « Continuer vers le site HTTP »." 2>/dev/null || true
+sudo t2os-dns chiffre >/dev/null
+if ! getent hosts deb.debian.org >/dev/null 2>&1; then
+	zenity --warning --title="Connexion au Wi-Fi" --width=420 \
+		--text="Ce réseau bloque le DNS chiffré.\nPour y naviguer quand même : <b>t2os-dns fai</b> dans un terminal (le réseau verra alors les sites demandés)." 2>/dev/null || true
+fi

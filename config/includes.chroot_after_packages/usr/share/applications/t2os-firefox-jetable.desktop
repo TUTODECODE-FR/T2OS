@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Firefox jetable
+Comment=Firefox qui oublie tout à la fermeture (profil en mémoire)
+Exec=t2os-lancer --jetable firefox-esr %u
+Icon=firefox-esr
+Categories=Network;WebBrowser;

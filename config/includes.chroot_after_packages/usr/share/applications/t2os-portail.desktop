@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Connexion Wi-Fi (portail)
+Comment=Se connecter à un Wi-Fi d'hôtel, de gare ou d'école qui demande une page de connexion
+Exec=t2os-portail
+Icon=network-wireless
+Categories=Network;

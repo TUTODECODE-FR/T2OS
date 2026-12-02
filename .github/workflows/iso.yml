@@ -45,7 +45,7 @@ jobs:
       - name: shellcheck
         run: shellcheck -s sh build.sh scripts/*.sh auto/* config/hooks/normal/* paquets/t2os-diag/usr/bin/t2os-diag config/includes.chroot_after_packages/usr/local/bin/t2os-outil config/includes.chroot_after_packages/usr/local/lib/t2os/*.sh config/includes.chroot_after_packages/usr/lib/live/config/* config/includes.chroot_after_packages/etc/initramfs-tools/hooks/*
         # outils en bash (tableaux) : vérifiés en bash
-      - run: shellcheck config/includes.chroot_after_packages/usr/local/bin/t2os-lancer config/includes.chroot_after_packages/usr/local/bin/t2os-permissions config/includes.chroot_after_packages/usr/local/bin/t2os-persistance && shellcheck -s sh config/includes.chroot_after_packages/usr/local/bin/t2os-bienvenue
+      - run: shellcheck config/includes.chroot_after_packages/usr/local/bin/t2os-lancer config/includes.chroot_after_packages/usr/local/bin/t2os-permissions config/includes.chroot_after_packages/usr/local/bin/t2os-persistance && shellcheck -s sh config/includes.chroot_after_packages/usr/local/bin/t2os-bienvenue config/includes.chroot_after_packages/usr/local/bin/t2os-portail
 
   iso:
     name: ISO ${{ matrix.edition }}

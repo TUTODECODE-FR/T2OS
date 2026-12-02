@@ -12,7 +12,7 @@ sélection d'outils. Les mises à jour de sécurité viennent de Debian (`sudo a
 | | |
 |---|---|
 | Bureau | XFCE, LightDM, français (`fr_FR.UTF-8`), clavier AZERTY, fuseau Europe/Paris |
-| Applis TUTODECODE | **T2DECODE**, **TDC Studio**, client **T2C Phantom** (version de test), dans `/opt/tutodecode` |
+| Applis TUTODECODE | **T2DECODE**, **TDC Studio**, client **T2C Phantom** (version de test) : vrais paquets Debian (`dpkg -l`, `apt remove`), fichiers sous `/opt/tutodecode`, lancés dans leur bac à sable |
 | Réseau | nmap, Wireshark/tshark, tcpdump, bind9 + outils DNS (dig), iproute2, iptables, nftables, OpenSSH, netcat, traceroute, mtr, curl, whois, ethtool |
 | Virtualisation | QEMU, OVMF (UEFI), libvirt, virt-manager (pour lancer pfSense, etc.) |
 | Vie privée | Firefox ESR durci + uBlock Origin, Tor Browser, RiseupVPN, WireGuard/OpenVPN, mat2, DNS chiffré |
@@ -65,7 +65,8 @@ son adresse IP, il y a Tor Browser et des VPN. Rien ne prétend rendre « intra�
   (Chypre) et UncensoredDNS (Danemark), bascule automatique, **aucun repli en clair**. Le réseau local et le
   fournisseur d'accès ne voient plus les sites demandés (les sites, eux, ne voient jamais le DNS utilisé).
   Quad9 ne répond plus en France depuis le 24/11/2026. Réseau qui bloque le DNS chiffré : `t2os-dns fai`
-  (retour : `t2os-dns chiffre`).
+  (retour : `t2os-dns chiffre`). **Wi-Fi d'hôtel ou d'école avec page de connexion** : menu →
+  « Connexion Wi-Fi (portail) » (DNS du réseau le temps de se connecter, Firefox jetable, puis retour au DNS chiffré).
 - **Heure synchronisée** (systemd-timesyncd, comme tout Debian) : une horloge fausse se repère côté serveur.
 - Pile réseau Linux laissée par défaut (horodatage TCP compris) : la déguiser rendrait le PC plus rare.
 
@@ -98,6 +99,8 @@ son adresse IP, il y a Tor Browser et des VPN. Rien ne prétend rendre « intra�
   aucune interface réseau, même locale. Paramètres → **Permissions des applis**. Ce que chaque appli peut
   demander : `/etc/t2os/applis/<appli>.conf`.
 - **D-Bus filtré** (xdg-dbus-proxy) : notifications seulement, plus le trousseau pour T2DECODE.
+- **Bac jetable** : `t2os-lancer --jetable <appli>` (ou menu → « Firefox jetable ») : le dossier personnel de
+  l'appli est en mémoire et disparaît à la fermeture, même sur une version installée.
 - **hardened_malloc** (allocateur mémoire durci de GrapheneOS, variante light) dans les bacs à sable.
 
 ### Système durci
@@ -149,8 +152,12 @@ Honnêtement, ce que T2OS **ne protège pas** :
   incohérent et donc plus repérable.
 - **Le DNS chiffré est visible comme tel** (connexion vers le port 853) et peut être bloqué par certains
   réseaux (`t2os-dns fai`). Les services DNS choisis peuvent devoir bloquer des sites sur décision de justice.
-- **Pas de mode « tout par Tor » pour tout le système** (comme Tails) : seul Tor Browser passe par Tor ; les
-  autres applis et les outils du lab utilisent la connexion normale.
+- **Pas de mode « tout par Tor » pour tout le système** (comme Tails) : seul Tor Browser passe par Tor.
+  **Les outils du lab (nmap, curl, whois, ssh…) et les applis autorisées au réseau utilisent la connexion
+  normale et montrent l'IP réelle.** En atelier, c'est voulu (on travaille sur le réseau local), mais il faut
+  le savoir.
+- **Réseaux d'école ou d'entreprise** : le DNS chiffré (port 853) y est souvent bloqué ou inspecté, et le
+  trafic peut passer par un proxy qui voit tout. Sur ces réseaux, considérer que l'administrateur voit l'activité.
 - **Mémoire vive** : le noyau efface la mémoire libérée, mais pas toute la mémoire à l'extinction comme Tails
   (une attaque à froid juste après l'arrêt reste théoriquement possible).
 - **Disque installé non chiffré par défaut** : il faut cocher « Chiffrer le système » dans l'installeur
@@ -159,6 +166,10 @@ Honnêtement, ce que T2OS **ne protège pas** :
 - **Session live : mot de passe public** (`t2os`) ; le verrouillage d'écran n'y protège rien.
 - **Démarrage non vérifié de bout en bout** (contrairement à GrapheneOS sur Pixel) : quelqu'un qui a accès
   à la clé ou au PC peut la modifier.
+- **Essais d'isolement** (`t2os-lancer --essai <appli>`) : vérifient le refus (pas de réseau, pas d'accès hors
+  `Documents/<appli>`, D-Bus filtré) et l'autorisation (réseau, dossier partagé, trousseau pour T2DECODE),
+  mais pas toutes les fonctions de chaque appli ; le premier lancement de Tor Browser (téléchargement et
+  vérification de signature) n'est pas testé en CI.
 - **Les bacs à sable ne sont pas des machines virtuelles** (contrairement à Qubes OS) : une faille du noyau
   permet d'en sortir.
 - **Les applis TUTODECODE contactent GitHub** pour vérifier leurs mises à jour quand elles ont la permission
