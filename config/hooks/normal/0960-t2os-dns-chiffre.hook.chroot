@@ -1,0 +1,14 @@
+#!/bin/sh
+# DNS chiffré : systemd-resolved installé en DERNIER (son installation remplace /etc/resolv.conf par
+# un lien vers un service arrêté dans le chroot, ce qui coupait le DNS des paquets suivants).
+# /etc/resolv.conf est remis tel quel pour la fin de la construction ; au démarrage,
+# t2os-dns-lien.service le fait pointer vers systemd-resolved (DNS-over-TLS DNS4EU).
+set -e
+cp -L /etc/resolv.conf /tmp/resolv.conf.t2os
+apt-get install -y --no-install-recommends systemd-resolved
+rm -f /etc/resolv.conf
+cp /tmp/resolv.conf.t2os /etc/resolv.conf
+rm -f /tmp/resolv.conf.t2os
+systemctl enable systemd-resolved.service
+mkdir -p /etc/systemd/system/sysinit.target.wants
+ln -sf /etc/systemd/system/t2os-dns-lien.service /etc/systemd/system/sysinit.target.wants/t2os-dns-lien.service

@@ -60,7 +60,11 @@ Comme Kali, deux usages :
   Google, ni notifications push (Firefox reste un navigateur : il contacte les sites qu'on visite).
 - Ni la marque du PC ni l'identifiant fixe de la machine ne sortent : MAC aléatoire, identifiant DHCP tiré
   de cette MAC, aucun nom de machine envoyé.
-- **DNS** : celui du réseau, comme sur n'importe quel PC (un DNS chiffré choisi exprès est un réglage rare qui fait remarquer).
+- **DNS chiffré pour tout le système** (Firefox compris) : DNS-over-TLS vers DNS4EU (UE), AdGuard sans filtre
+  (Chypre) et UncensoredDNS (Danemark), avec bascule automatique ; aucun repli en clair. Le réseau local et le
+  fournisseur d'accès ne voient plus les sites demandés (les sites ne voient jamais le DNS utilisé).
+  Quad9 ne répond plus en France depuis le 24/11/2026. Réseau qui bloque le DNS chiffré : `t2os-dns fai`
+  (retour : `t2os-dns chiffre`). La CI échoue si une requête DNS en clair sort de la VM.
 - **Firefox** : uBlock Origin installé ; cookies, historique et cache effacés à la fermeture.
 - **Tor Browser** (dans son bac à sable) pour cacher son adresse IP : téléchargé et vérifié au premier lancement.
 - Journaux système en mémoire seulement (rien gardé sur le disque après l'arrêt).
