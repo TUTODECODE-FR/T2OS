@@ -100,7 +100,7 @@ fi
 
 
 echo "== DNS chiffré, Tor, bloqueur"
-if [ -f "$C/etc/systemd/resolved.conf.d/90-t2os-dns-chiffre.conf" ] && [ -L "$C/etc/systemd/system/sysinit.target.wants/t2os-dns-lien.service" ]; then echo "ok   DNS chiffré (DoT Quad9)"; else echec "DNS chiffré non configuré"; fi
+if [ -f "$C/etc/systemd/resolved.conf.d/90-t2os-dns-chiffre.conf" ] && [ -L "$C/etc/systemd/system/sysinit.target.wants/t2os-dns-lien.service" ]; then echo "ok   DNS chiffré (DoT DNS4EU)"; else echec "DNS chiffré non configuré"; fi
 for p in systemd-resolved webext-ublock-origin-firefox torbrowser-launcher; do
 	if chroot "$C" dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed"; then echo "ok   $p"; else echec "$p non installé"; fi
 done

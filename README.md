@@ -60,7 +60,7 @@ Comme Kali, deux usages :
   Google, ni notifications push (Firefox reste un navigateur : il contacte les sites qu'on visite).
 - Ni la marque du PC ni l'identifiant fixe de la machine ne sortent : MAC aléatoire, identifiant DHCP tiré
   de cette MAC, aucun nom de machine envoyé.
-- **DNS chiffré partout** : systemd-resolved en DNS-over-TLS vers Quad9, Firefox en DNS-over-HTTPS sans repli
+- **DNS chiffré partout** : systemd-resolved en DNS-over-TLS vers DNS4EU (UncensoredDNS en secours ; Quad9 ne répond plus en France depuis le 24/11/2026), Firefox en DNS-over-HTTPS sans repli
   en clair, avec ECH (nom du site chiffré dans la connexion quand le site le permet) : le fournisseur
   d'accès ne voit plus les sites demandés. Réseau qui bloque le DNS chiffré : `t2os-dns fai` (retour :
   `t2os-dns chiffre`). La CI échoue si une seule requête DNS en clair sort de la VM.

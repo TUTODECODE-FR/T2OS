@@ -169,7 +169,7 @@
     },
     "DNSOverHTTPS": {
       "Enabled": true,
-      "ProviderURL": "https://dns.quad9.net/dns-query",
+      "ProviderURL": "https://unfiltered.joindns4.eu/dns-query",
       "Fallback": false,
       "Locked": true
     }

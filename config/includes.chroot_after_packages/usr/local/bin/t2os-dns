@@ -1,11 +1,11 @@
 #!/bin/sh
-# t2os-dns chiffre|fai : DNS chiffré (Quad9, défaut) ou DNS du réseau, pour un réseau qui bloque le DNS chiffré.
+# t2os-dns chiffre|fai : DNS chiffré (DNS4EU, défaut) ou DNS du réseau, pour un réseau qui bloque le DNS chiffré.
 set -eu
 [ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
 case ${1:-} in
 	chiffre)
 		rm -f /etc/systemd/resolved.conf.d/99-t2os-dns-fai.conf /etc/NetworkManager/conf.d/99-t2os-dns-fai.conf
-		echo "DNS chiffré (Quad9) rétabli." ;;
+		echo "DNS chiffré (DNS4EU, secours UncensoredDNS) rétabli." ;;
 	fai)
 		printf '[Resolve]\nDNSOverTLS=no\nDNS=\nDomains=\n' > /etc/systemd/resolved.conf.d/99-t2os-dns-fai.conf
 		printf '[global-dns-domain-*]\nservers=\n' > /etc/NetworkManager/conf.d/99-t2os-dns-fai.conf

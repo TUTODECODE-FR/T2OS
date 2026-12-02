@@ -115,6 +115,14 @@ if $CAPTURE; then
 	taper "t2os-lancer --essai t2c-phantom"
 	sleep 12
 	mon "screendump sortie/capture-essai.ppm"
+	# DNS du système (systemd-resolved, DNS chiffré) : une vraie résolution de nom
+	evt dns
+	taper "clear"
+	taper "getent ahosts deb.debian.org"
+	sleep 10
+	taper "resolvectl query deb.debian.org"
+	sleep 10
+	mon "screendump sortie/capture-dns.ppm"
 	mon "sendkey ctrl-d"
 	sleep 3
 	evt terminal
