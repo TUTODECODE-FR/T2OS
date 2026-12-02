@@ -166,12 +166,6 @@
       "FormData": true,
       "Downloads": true,
       "Locked": false
-    },
-    "DNSOverHTTPS": {
-      "Enabled": true,
-      "ProviderURL": "https://unfiltered.joindns4.eu/dns-query",
-      "Fallback": false,
-      "Locked": true
     }
   }
 }

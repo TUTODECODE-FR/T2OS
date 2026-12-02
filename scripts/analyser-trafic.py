@@ -74,18 +74,12 @@ for _, nom in evts:
     if nom in SANS_RESEAU and c:
         ech.append(f"{nom} n'a pas la permission réseau mais a parlé à Internet : {', '.join(c)}")
 
-# DNS chiffré partout (systemd-resolved en DNS-over-TLS, Firefox en DoH) : aucune requête DNS en clair
-clair = [q for _, proto, q in lignes if proto == "DNS"]
-if clair:
-    ech.append(f"requêtes DNS en clair (le fournisseur d'accès les verrait) : {', '.join(sorted(set(clair))[:10])}")
-
-# Le DNS chiffré du système doit vraiment servir : au moins une connexion DNS-over-TLS (port 853)
-# (la connexion peut être ouverte plus tôt, par une appli, puis réutilisée par l'essai DNS)
-dot = [q for t, proto, q in lignes if proto == "TCP" and q.endswith(":853")]
-if any(n == "dns" for _, n in evts) and not dot:
-    ech.append("aucune connexion DNS chiffrée (port 853) : le DNS du système ne marche pas")
-elif dot:
-    print(f"DNS chiffré du système utilisé : {', '.join(sorted(set(dot)))}")
+# Le DNS du système doit marcher : l'essai « dns » de la VM résout deb.debian.org
+if any(n == "dns" for _, n in evts):
+    if any(proto == "DNS" and "deb.debian.org" in q for _, proto, q in lignes):
+        print("DNS du système : résolution de deb.debian.org vue dans le trafic")
+    else:
+        ech.append("aucune requête DNS pour deb.debian.org pendant l'essai : le DNS du système ne marche pas")
 
 # Domaines qui ne doivent jamais apparaître, quelle que soit l'appli (pistage, études, greffons Google)
 INTERDITS = ("google", "normandy", "classify-client", "telemetry", "incoming.", "doubleclick", "pocket")
