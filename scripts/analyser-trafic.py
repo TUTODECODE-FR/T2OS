@@ -89,6 +89,22 @@ if any(n == "dns" for _, n in evts) and not dot:
 elif dot:
     print(f"DNS chiffré du système utilisé : {', '.join(sorted(set(dot)))}")
 
+# Preuves envoyées par la VM vers l'hôte QEMU (10.0.2.2) seulement en cas de succès :
+# 9901..9905 = les 5 TP t2os-lab réussis après correction ; 9999 = fichier retrouvé dans la persistance
+preuves = {p for (p,) in tshark("tcp.flags.syn == 1 && ip.dst == 10.0.2.2", "tcp.dstport")}
+noms = [n for _, n in evts]
+if "lab" in noms:
+    manquants = [f"990{i}" for i in range(1, 6) if f"990{i}" not in preuves]
+    if manquants:
+        ech.append(f"TP t2os-lab non réussis (preuves absentes : ports {', '.join(manquants)})")
+    else:
+        print("TP t2os-lab : les 5 pannes injectées puis réparées")
+if "persistance" in noms:
+    if "9999" in preuves:
+        print("Persistance chiffrée : fichier retrouvé après redémarrage")
+    else:
+        ech.append("persistance chiffrée : le fichier témoin n'a pas survécu au redémarrage")
+
 # Domaines qui ne doivent jamais apparaître, quelle que soit l'appli (pistage, études, greffons Google)
 INTERDITS = ("google", "normandy", "classify-client", "telemetry", "incoming.", "doubleclick", "pocket")
 for _, proto, quoi in lignes:

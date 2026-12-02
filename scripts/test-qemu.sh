@@ -134,7 +134,9 @@ if $CAPTURE; then
 	evt lab
 	taper "clear"
 	# Les 5 TP : panne injectée (vérification en échec), correction, vérification réussie
+	n=0
 	for tp in passerelle dns pare-feu routeur adresse; do
+		n=$((n + 1))
 		taper "clear"
 		taper "t2os-lab lancer $tp"
 		sleep 8
@@ -142,7 +144,8 @@ if $CAPTURE; then
 		sleep 6
 		taper "t2os-lab solution"
 		sleep 3
-		taper "t2os-lab verifier"
+		# Preuve lisible dans le trafic : port 990<n> vers l'hôte QEMU seulement si le TP est réussi
+		taper "t2os-lab verifier && nc -z -w2 10.0.2.2 990$n"
 		sleep 6
 		mon "screendump sortie/capture-lab-$tp.ppm"
 	done
@@ -166,9 +169,9 @@ if $CAPTURE; then
 		mon "screendump sortie/capture-persistance-demande.ppm"
 		mon "sendkey ret"
 		sleep 8
-		# Phrase de passe (deux champs) puis création de la partition chiffrée
-		touches "$PHRASE"
-		mon "sendkey tab"
+		# Phrase de passe (deux fenêtres) puis création de la partition chiffrée
+		taper "$PHRASE"
+		sleep 4
 		taper "$PHRASE"
 		sleep 40
 		mon "screendump sortie/capture-persistance-chiffree.ppm"
@@ -189,6 +192,9 @@ if $CAPTURE; then
 		mon "sendkey ctrl-alt-t"
 		sleep 15
 		taper "ls -l persistance-ok"
+		sleep 5
+		# Preuve lisible dans le trafic : connexion vers l'hôte QEMU (port 9999) seulement si le fichier est là
+		taper "test -f persistance-ok && nc -z -w2 10.0.2.2 9999"
 		sleep 5
 		taper "lsblk -o name,type,label,fstype"
 		sleep 5
