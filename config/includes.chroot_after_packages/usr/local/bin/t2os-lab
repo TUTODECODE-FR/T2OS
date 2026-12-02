@@ -76,7 +76,7 @@ construire() {
 
 panne() {
 	case $1 in
-		passerelle) dans $C ip route replace default via 10.10.0.254 onlink ;;
+		passerelle) dans $C ip route replace default via 10.10.0.254 dev eth0 onlink ;;
 		dns) echo "nameserver 10.20.0.99" > /etc/netns/$C/resolv.conf ;;
 		pare-feu) dans $C nft -f - <<'EOF'
 table inet panne {

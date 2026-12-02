@@ -133,15 +133,19 @@ if $CAPTURE; then
 	# TP réseau hors ligne : panne injectée, vérification, correction, revérification
 	evt lab
 	taper "clear"
-	taper "t2os-lab lancer passerelle"
-	sleep 8
-	taper "t2os-lab verifier"
-	sleep 6
-	taper "t2os-lab solution"
-	sleep 3
-	taper "t2os-lab verifier"
-	sleep 6
-	mon "screendump sortie/capture-lab.ppm"
+	# Les 5 TP : panne injectée (vérification en échec), correction, vérification réussie
+	for tp in passerelle dns pare-feu routeur adresse; do
+		taper "clear"
+		taper "t2os-lab lancer $tp"
+		sleep 8
+		taper "t2os-lab verifier"
+		sleep 6
+		taper "t2os-lab solution"
+		sleep 3
+		taper "t2os-lab verifier"
+		sleep 6
+		mon "screendump sortie/capture-lab-$tp.ppm"
+	done
 	taper "t2os-lab arreter"
 	sleep 3
 	mon "sendkey ctrl-d"
