@@ -218,6 +218,22 @@ Les applis TUTODECODE sont installées comme de **vrais paquets Debian** (`scrip
 `config/packages.chroot/`) : `dpkg -l t2decode`, `apt remove tdc-studio`… fonctionnent. Après `lb build`,
 `scripts/verifier-image.sh` contrôle le système construit (paquets présents, bibliothèques, `t2os-diag`).
 
+### TP réseau hors ligne : `t2os-lab`
+
+Un petit réseau virtuel dans la machine (poste élève, routeur, serveur web + DNS, espaces de noms Linux :
+rien ne sort sur le vrai réseau), avec une panne à trouver : `passerelle`, `dns`, `pare-feu`, `routeur`,
+`adresse`. But : ouvrir `http://serveur.lab` depuis le poste élève.
+
+```sh
+t2os-lab liste                 # les TP
+t2os-lab lancer dns            # construit le réseau et injecte la panne
+t2os-lab entrer                # terminal sur le poste élève (ip, ping, dig, curl, nft, tcpdump)
+t2os-lab indice | verifier     # aide, contrôle
+t2os-diag --tp dns             # rapport de TP (diagnostic + dernières commandes) dans ~/Documents
+```
+
+Fiches hors ligne : `aide` puis `t2os-outil <nom>` (nmap, tcpdump, dig, nft, ssh, ip, openssl, wireguard, mat2, lab…).
+
 ### Diagnostic réseau : `t2os-diag`
 
 ```bash

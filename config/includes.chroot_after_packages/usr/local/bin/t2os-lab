@@ -1,0 +1,139 @@
+#!/bin/bash
+# t2os-lab : TP réseau hors ligne, avec une panne à trouver et à réparer.
+#
+#   t2os-lab liste              les TP disponibles
+#   t2os-lab lancer <tp>        construit le petit réseau et y injecte la panne
+#   t2os-lab entrer             ouvre un terminal « dans » le poste élève (lab-client)
+#   t2os-lab indice             un indice
+#   t2os-lab verifier           la panne est-elle réparée ?
+#   t2os-lab solution           montre (et applique) la correction
+#   t2os-lab arreter            supprime le réseau du TP
+#
+# Réseau virtuel (espaces de noms réseau Linux, rien ne sort de la machine) :
+#   lab-client 10.10.0.2 ── 10.10.0.1 lab-routeur 10.20.0.1 ── 10.20.0.10 lab-serveur
+#   lab-serveur : site web (http://serveur.lab) et DNS (serveur.lab)
+set -eu
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+ETAT=/run/t2os-lab
+mkdir -p "$ETAT"
+C=lab-client R=lab-routeur S=lab-serveur
+dans() { ns=$1; shift; ip netns exec "$ns" "$@"; }
+
+declare -A TITRE=(
+	[passerelle]="Le poste ne sort pas de son réseau"
+	[dns]="Le site serveur.lab est introuvable par son nom"
+	[pare-feu]="Le serveur répond au ping, mais pas le site web"
+	[routeur]="Le routeur ne fait pas passer les paquets"
+	[adresse]="Le poste ne joint même pas sa passerelle"
+)
+declare -A INDICE=(
+	[passerelle]="Regarde la table de routage : ip route. Vers qui part le trafic qui ne va pas sur le réseau local ?"
+	[dns]="ping 10.20.0.10 marche ? Alors le réseau va bien. Quel serveur DNS le poste interroge-t-il ? cat /etc/resolv.conf"
+	[pare-feu]="Le réseau va bien (ping OK). Un filtre sur le poste lui-même ? sudo nft list ruleset"
+	[routeur]="La passerelle répond au ping, mais rien au-delà. Un routeur doit avoir le « forwarding » activé : sysctl net.ipv4.ip_forward (sur lab-routeur)"
+	[adresse]="Compare l'adresse du poste (ip -br a) avec celle de la passerelle (10.10.0.1/24) : même réseau ?"
+)
+declare -A SOLUTION=(
+	[passerelle]="ip route replace default via 10.10.0.1"
+	[dns]="echo 'nameserver 10.20.0.10' > /etc/netns/lab-client/resolv.conf"
+	[pare-feu]="nft delete table inet panne"
+	[routeur]="(sur lab-routeur) sysctl -w net.ipv4.ip_forward=1"
+	[adresse]="ip addr flush dev eth0 && ip addr add 10.10.0.2/24 dev eth0 && ip route add default via 10.10.0.1"
+)
+
+arreter() {
+	[ -f "$ETAT/pids" ] && xargs -r kill < "$ETAT/pids" 2>/dev/null || true
+	for n in $C $R $S; do ip netns del "$n" 2>/dev/null || true; done
+	rm -rf "/etc/netns/$C" "${ETAT:?}"/*
+}
+
+construire() {
+	arreter
+	for n in $C $R $S; do ip netns add "$n"; dans "$n" ip link set lo up; done
+	ip link add eth0 netns $C type veth peer name cote-client netns $R
+	ip link add eth0 netns $S type veth peer name cote-serveur netns $R
+	dans $C ip addr add 10.10.0.2/24 dev eth0
+	dans $R ip addr add 10.10.0.1/24 dev cote-client
+	dans $R ip addr add 10.20.0.1/24 dev cote-serveur
+	dans $S ip addr add 10.20.0.10/24 dev eth0
+	dans $C ip link set eth0 up; dans $S ip link set eth0 up
+	dans $R ip link set cote-client up; dans $R ip link set cote-serveur up
+	dans $C ip route add default via 10.10.0.1
+	dans $S ip route add default via 10.20.0.1
+	dans $R sysctl -qw net.ipv4.ip_forward=1
+	mkdir -p /etc/netns/$C
+	echo "nameserver 10.20.0.10" > /etc/netns/$C/resolv.conf
+	# Serveur : un site web et un DNS
+	mkdir -p "$ETAT/www"
+	echo "<h1>Bravo : le site serveur.lab répond.</h1>" > "$ETAT/www/index.html"
+	dans $S python3 -m http.server 80 --directory "$ETAT/www" >/dev/null 2>&1 &
+	echo $! >> "$ETAT/pids"
+	dans $S dnsmasq --no-daemon --no-resolv --no-hosts --listen-address=10.20.0.10 --bind-interfaces \
+		--address=/serveur.lab/10.20.0.10 --pid-file="$ETAT/dnsmasq.pid" >/dev/null 2>&1 &
+	echo $! >> "$ETAT/pids"
+	sleep 1
+}
+
+panne() {
+	case $1 in
+		passerelle) dans $C ip route replace default via 10.10.0.254 onlink ;;
+		dns) echo "nameserver 10.20.0.99" > /etc/netns/$C/resolv.conf ;;
+		pare-feu) dans $C nft -f - <<'EOF'
+table inet panne {
+	chain sortie { type filter hook output priority 0; tcp dport 80 drop; }
+}
+EOF
+			;;
+		routeur) dans $R sysctl -qw net.ipv4.ip_forward=0 ;;
+		adresse) dans $C ip addr flush dev eth0; dans $C ip addr add 10.10.1.2/24 dev eth0 ;;
+	esac
+}
+
+reussi() { # le site répond par son nom depuis le poste élève
+	dans $C curl -fs --max-time 3 http://serveur.lab/ 2>/dev/null | grep -q Bravo
+}
+
+tp_courant() { cat "$ETAT/tp" 2>/dev/null || { echo "Aucun TP lancé : t2os-lab lancer <tp> (liste : t2os-lab liste)" >&2; exit 1; }; }
+
+case ${1:-} in
+	liste)
+		echo "TP disponibles :"
+		for t in passerelle dns pare-feu routeur adresse; do printf '  %-11s %s\n' "$t" "${TITRE[$t]}"; done ;;
+	lancer)
+		t=${2:-}
+		[ -n "${TITRE[$t]:-}" ] || { echo "TP inconnu « $t » (t2os-lab liste)" >&2; exit 1; }
+		construire
+		panne "$t"
+		echo "$t" > "$ETAT/tp"
+		printf 'TP « %s » : %s\n\n' "$t" "${TITRE[$t]}"
+		echo "But : depuis le poste élève, ouvrir http://serveur.lab (curl http://serveur.lab)."
+		echo "  t2os-lab entrer    → terminal sur le poste élève (outils : ip, ping, dig, curl, nft, tcpdump)"
+		echo "  t2os-lab indice    → un indice"
+		echo "  t2os-lab verifier  → la panne est-elle réparée ?"
+		echo "Wireshark sur le poste élève : sudo ip netns exec lab-client wireshark" ;;
+	entrer)
+		tp_courant >/dev/null
+		echo "Poste élève (10.10.0.x). « exit » pour revenir."
+		dans $C env PS1='(poste élève) \w # ' bash --norc -i ;;
+	indice) t=$(tp_courant); echo "Indice : ${INDICE[$t]}" ;;
+	verifier)
+		t=$(tp_courant)
+		if reussi; then
+			echo "✓ Réussi : le site serveur.lab répond depuis le poste élève. Panne « $t » réparée."
+		else
+			echo "✗ Pas encore : le site serveur.lab ne répond pas depuis le poste élève."; exit 1
+		fi ;;
+	solution)
+		t=$(tp_courant)
+		echo "Correction : ${SOLUTION[$t]}"
+		case $t in
+			passerelle) dans $C ip route replace default via 10.10.0.1 ;;
+			dns) echo "nameserver 10.20.0.10" > /etc/netns/$C/resolv.conf ;;
+			pare-feu) dans $C nft delete table inet panne ;;
+			routeur) dans $R sysctl -qw net.ipv4.ip_forward=1 ;;
+			adresse) dans $C ip addr flush dev eth0; dans $C ip addr add 10.10.0.2/24 dev eth0; dans $C ip route add default via 10.10.0.1 ;;
+		esac
+		echo "(appliquée)" ;;
+	arreter) arreter; echo "Réseau du TP supprimé." ;;
+	*) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

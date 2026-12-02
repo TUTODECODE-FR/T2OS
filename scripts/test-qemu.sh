@@ -130,6 +130,20 @@ if $CAPTURE; then
 	taper "resolvectl query deb.debian.org"
 	sleep 10
 	mon "screendump sortie/capture-dns.ppm"
+	# TP réseau hors ligne : panne injectée, vérification, correction, revérification
+	evt lab
+	taper "clear"
+	taper "t2os-lab lancer passerelle"
+	sleep 8
+	taper "t2os-lab verifier"
+	sleep 6
+	taper "t2os-lab solution"
+	sleep 3
+	taper "t2os-lab verifier"
+	sleep 6
+	mon "screendump sortie/capture-lab.ppm"
+	taper "t2os-lab arreter"
+	sleep 3
 	mon "sendkey ctrl-d"
 	sleep 3
 	evt terminal

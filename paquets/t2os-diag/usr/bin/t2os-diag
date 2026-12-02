@@ -3,17 +3,20 @@
 #   t2os-diag                  diagnostic complet, rapport dans ~/Documents
 #   t2os-diag --hors-ligne     sans aucun test vers Internet
 #   t2os-diag --sortie F.md    choisir le fichier du rapport
+#   t2os-diag --tp NOM         rapport de TP : ajoute les dernières commandes tapées et l'état du TP
 # Ne modifie rien sur la machine : lecture seule.
 set -u
 
 HORS_LIGNE=false
 SORTIE=""
+TP=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--hors-ligne) HORS_LIGNE=true ;;
 		--sortie) shift; SORTIE=${1:-} ;;
+		--tp) shift; TP=${1:-tp} ;;
 		-h | --help)
-			sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
+			sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
 			exit 0 ;;
 		*) echo "Option inconnue : $1 (t2os-diag --help)" >&2; exit 2 ;;
 	esac
@@ -22,6 +25,9 @@ done
 
 DOSSIER=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME/Documents")
 [ -d "$DOSSIER" ] || DOSSIER=$HOME
+if [ -n "$TP" ]; then
+	[ -n "$SORTIE" ] || SORTIE="$DOSSIER/rapport-tp-$TP-$(date +%Y%m%d-%H%M%S).md"
+fi
 [ -n "$SORTIE" ] || SORTIE="$DOSSIER/diagnostic-reseau-$(date +%Y%m%d-%H%M%S).md"
 
 if [ -t 1 ]; then
@@ -105,6 +111,20 @@ if command -v nft >/dev/null && [ "$(id -u)" -eq 0 ]; then
 else
 	ecran "$INFO" "règles du pare-feu : relancer avec sudo pour les inclure"
 	echo "- ℹ️ règles du pare-feu non lues (lancer avec sudo)" >> "$SORTIE"
+fi
+
+if [ -n "$TP" ]; then
+	section "Rapport de TP : $TP"
+	echo "- Élève : $(id -un), le $(date '+%d/%m/%Y à %H:%M')" >> "$SORTIE"
+	if [ -r /run/t2os-lab/tp ]; then
+		echo "- TP t2os-lab en cours : $(cat /run/t2os-lab/tp)" >> "$SORTIE"
+		bloc "t2os-lab verifier" sudo -n t2os-lab verifier
+	fi
+	H=${HISTFILE:-$HOME/.bash_history}
+	if [ -r "$H" ]; then
+		ecran "$INFO" "dernières commandes ajoutées au rapport"
+		bloc "40 dernières commandes" tail -n 40 "$H"
+	fi
 fi
 
 printf '\n## Bilan\n\n%s réussis, %s en échec.\n' "$BILAN_OK" "$BILAN_KO" >> "$SORTIE"

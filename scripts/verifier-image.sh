@@ -103,9 +103,10 @@ fi
 
 echo "== DNS chiffré, Tor, bloqueur"
 if [ -f "$C/etc/systemd/resolved.conf.d/90-t2os-dns-chiffre.conf" ] && [ -L "$C/etc/systemd/system/sysinit.target.wants/t2os-dns-lien.service" ]; then echo "ok   DNS chiffré (DoT DNS4EU)"; else echec "DNS chiffré non configuré"; fi
-for p in systemd-resolved webext-ublock-origin-firefox torbrowser-launcher riseup-vpn mat2 cryptsetup wireguard-tools; do
+for p in systemd-resolved webext-ublock-origin-firefox torbrowser-launcher riseup-vpn mat2 cryptsetup wireguard-tools dnsmasq-base; do
 	if chroot "$C" dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed"; then echo "ok   $p"; else echec "$p non installé"; fi
 done
+if [ -x "$C/usr/local/bin/t2os-lab" ]; then echo "ok   t2os-lab (TP réseau)"; else echec "t2os-lab absent"; fi
 if [ -x "$C/usr/local/bin/torbrowser-launcher" ] && [ -f "$C/etc/t2os/applis/torbrowser.conf" ]; then echo "ok   Tor Browser dans son bac à sable"; else echec "Tor Browser : lanceur isolé absent"; fi
 
 

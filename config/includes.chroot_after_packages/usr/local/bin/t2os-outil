@@ -95,12 +95,42 @@ qemu)
 	ex "qemu-img create -f qcow2 disque.qcow2 20G" "créer un disque virtuel"
 	ex "virsh net-list --all" "réseaux virtuels"
 	fin virt-manager ;;
+lab)
+	titre "t2os-lab — TP réseau avec une panne à réparer" "Un petit réseau virtuel (poste élève, routeur, serveur web + DNS) dans la machine, avec une panne injectée. Rien ne sort sur le vrai réseau."
+	ex "t2os-lab liste" "les TP disponibles"
+	ex "t2os-lab lancer passerelle" "démarrer un TP"
+	ex "t2os-lab entrer" "terminal sur le poste élève"
+	ex "t2os-lab indice" "un indice"
+	ex "t2os-lab verifier" "la panne est-elle réparée ?"
+	ex "t2os-diag --tp passerelle" "rapport de TP dans ~/Documents"
+	fin ip ;;
+openssl)
+	titre "openssl — certificats et chiffrement" "Inspecter le certificat d'un site, créer une clé, calculer une empreinte."
+	ex "openssl s_client -connect site.fr:443 </dev/null" "certificat présenté par un serveur"
+	ex "openssl x509 -in cert.pem -noout -text" "lire un certificat"
+	ex "openssl req -x509 -newkey ed25519 -nodes -keyout c.key -out c.pem -days 30 -subj /CN=lab" "certificat de test"
+	ex "sha256sum fichier.iso" "empreinte d'un fichier"
+	fin openssl ;;
+wireguard)
+	titre "WireGuard — VPN moderne" "Relier deux machines par un tunnel chiffré. Un VPN cache l'IP aux sites, mais son fournisseur voit tout."
+	ex "wg genkey | tee privee | wg pubkey > publique" "paire de clés"
+	ex "sudo wg-quick up ./wg0.conf" "monter le tunnel"
+	ex "sudo wg show" "état du tunnel"
+	ex "sudo wg-quick down ./wg0.conf" "couper"
+	fin wg ;;
+mat2)
+	titre "mat2 — retirer les métadonnées" "Avant de partager une photo ou un document : auteur, appareil, position GPS, logiciel…"
+	ex "mat2 --show photo.jpg" "voir les métadonnées"
+	ex "mat2 --inplace photo.jpg" "les retirer"
+	ex "clic droit → Nettoyer les métadonnées" "depuis le gestionnaire de fichiers"
+	fin mat2 ;;
 "" | -h | --help | liste)
 	printf "\n${A}  Lab T2OS — outils disponibles${R}  ${G}(t2os-outil <nom> pour la fiche)${R}\n\n"
 	for o in "nmap:scanner un réseau" "tcpdump:capturer du trafic" "dig:interroger le DNS" \
 		"bind9:monter un serveur DNS" "nft:pare-feu nftables" "ssh:administration à distance" \
 		"nc:connexions TCP/UDP brutes" "traceroute:chemin des paquets" "ip:configurer le réseau" \
-		"curl:HTTP en ligne de commande" "git:versionner son travail" "qemu:machines virtuelles"; do
+		"curl:HTTP en ligne de commande" "git:versionner son travail" "qemu:machines virtuelles" \
+		"lab:TP réseau avec pannes (t2os-lab)" "openssl:certificats" "wireguard:VPN" "mat2:retirer les métadonnées"; do
 		printf "  ${A}%-11s${R} %s\n" "${o%%:*}" "${o#*:}"
 	done
 	printf "\n  ${C}Graphique :${R} Wireshark, virt-manager, T2DECODE, TDC Studio, T2C Phantom\n\n" ;;

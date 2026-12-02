@@ -17,7 +17,8 @@ _t2os_prompt() {
 		PS1="$a$qui$c@\h$r $g\w$r$etat\n$a\$$r "
 	fi
 }
-PROMPT_COMMAND=_t2os_prompt
+# Historique écrit à chaque commande (repris par « t2os-diag --tp » dans le rapport de TP)
+PROMPT_COMMAND="_t2os_prompt; history -a"
 
 alias ls='ls --color=auto'
 alias ll='ls -lh --color=auto'
