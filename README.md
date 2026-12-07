@@ -1,7 +1,24 @@
-# T2OS
+<div align="center">
 
-**T2OS** est l'image Debian live (et installable) de l'association **TUTODECODE** : un environnement de lab
-identique pour tout le monde, sur clé USB, pour les ateliers réseaux, Linux et cybersécurité.
+<a href="https://tutodecode.org"><img src="https://raw.githubusercontent.com/TUTODECODE-FR/T2OS/main/assets/logo.png" width="112" height="112" alt="T2OS"></a>
+
+<h1>TUTODECODE / T2OS</h1>
+
+<p><strong>Apprendre. Construire. Comprendre.</strong></p>
+
+<p>Image Debian live (et installable) de l'association TUTODECODE : un environnement de lab identique pour tout le monde, sur clé USB, pour les ateliers réseaux, Linux et cybersécurité.</p>
+
+<p>
+<a href="https://github.com/TUTODECODE-FR/T2OS/actions/workflows/iso.yml"><img src="https://img.shields.io/github/actions/workflow/status/TUTODECODE-FR/T2OS/iso.yml?label=ISO&style=flat-square&labelColor=000000&color=F5EBDA" alt="ISO"></a>
+<img src="https://img.shields.io/badge/Debian-13_trixie-F5EBDA?style=flat-square&labelColor=000000&color=F5EBDA" alt="Debian 13">
+</p>
+
+<p>
+<a href="https://tutodecode.org">tutodecode.org</a> ·
+<a href="https://tutodecode.org/t2os/">T2OS</a> · <a href="https://github.com/TUTODECODE-FR/T2OS/actions/workflows/iso.yml">Intégration continue</a>
+</p>
+
+</div>
 
 T2OS n'est **pas** un système fait de zéro : c'est Debian 13 « trixie » (amd64), construite avec
 [`live-build`](https://live-team.pages.debian.net/live-manual/), avec un habillage TUTODECODE et une
@@ -295,3 +312,13 @@ Chaque commit doit être signé (DCO) : `git commit -s`.
 
 Les logiciels inclus gardent leurs licences (Debian : voir `/usr/share/doc/*/copyright`). Le nom et le logo
 TUTODECODE sont réservés à l'association.
+
+---
+
+<div align="center">
+<sub>
+© 2026 Association TUTODECODE · loi 1901 · SIREN 102 763 133 · RNA W134011896 · Saint-Victoret (13)<br>
+Fondée et présidée par Maxime MARTIN CIVET · <a href="https://tutodecode.org">tutodecode.org</a> · <a href="https://github.com/TUTODECODE-FR">GitHub</a><br>
+<strong>Apprendre. Construire. Comprendre.</strong>
+</sub>
+</div>
