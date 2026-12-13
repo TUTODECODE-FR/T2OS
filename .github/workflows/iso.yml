@@ -24,7 +24,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Chaque commit doit être signé (git commit -s)
@@ -41,7 +41,7 @@ jobs:
     name: Vérifications (shellcheck)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: shellcheck
         run: shellcheck -s sh build.sh scripts/*.sh auto/* config/hooks/normal/* paquets/t2os-diag/usr/bin/t2os-diag config/includes.chroot_after_packages/usr/local/bin/t2os-outil config/includes.chroot_after_packages/usr/local/lib/t2os/*.sh config/includes.chroot_after_packages/usr/lib/live/config/* config/includes.chroot_after_packages/etc/initramfs-tools/hooks/*
         # outils en bash (tableaux) : vérifiés en bash
@@ -58,7 +58,7 @@ jobs:
         # installation : live + installeur (choix des applis) ; live : clé USB avec persistance
         edition: [installation, live]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Libérer de l'espace disque
@@ -80,12 +80,12 @@ jobs:
           DELAI=240 sh scripts/test-qemu.sh --capture
           for c in sortie/capture-*.ppm; do [ -f "$c" ] && convert "$c" "${c%.ppm}.png" && rm "$c"; done
           r=0; python3 scripts/analyser-trafic.py sortie/trafic.pcap sortie/chronologie.txt > sortie/trafic-reseau.md || r=$?
-          cat sortie/trafic-reseau.md | tee -a "$GITHUB_STEP_SUMMARY"
+          tee -a "$GITHUB_STEP_SUMMARY" < sortie/trafic-reseau.md
           exit $r
       - if: always()
         run: rm -f sortie/cle-usb.img
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: t2os-${{ matrix.edition }}-${{ github.sha }}
           path: sortie/*

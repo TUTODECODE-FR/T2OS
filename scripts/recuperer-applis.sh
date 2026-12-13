@@ -15,8 +15,8 @@ grep -Ev '^[[:space:]]*(#|$)' applis.conf | while IFS='|' read -r nom depot tag 
 	url="https://github.com/$depot/releases/download/$tag"
 	d="$CACHE/$nom-$tag"
 	mkdir -p "$d"
-	[ -s "$d/$fichier" ] || curl -fsSL --retry 3 -o "$d/$fichier" "$url/$fichier"
-	curl -fsSL --retry 3 -o "$d/SHA256SUMS.txt" "$url/SHA256SUMS.txt"
+	[ -s "$d/$fichier" ] || curl --proto =https --proto-redir =https --tlsv1.2 -fsSL --retry 3 -o "$d/$fichier" "$url/$fichier"
+	curl --proto =https --proto-redir =https --tlsv1.2 -fsSL --retry 3 -o "$d/SHA256SUMS.txt" "$url/SHA256SUMS.txt"
 	reel=$(sha256sum "$d/$fichier" | cut -d' ' -f1)
 	publie=$(awk -v f="$fichier" '$2 == f || $2 == "*" f { print $1 }' "$d/SHA256SUMS.txt")
 	if $AFFICHER; then

@@ -310,6 +310,7 @@ Chaque commit doit être signé (DCO) : `git commit -s`.
 
 ## Licences
 
+Scripts et configuration de T2OS : [GNU GPL v3](LICENSE).
 Les logiciels inclus gardent leurs licences (Debian : voir `/usr/share/doc/*/copyright`). Le nom et le logo
 TUTODECODE sont réservés à l'association.
 
