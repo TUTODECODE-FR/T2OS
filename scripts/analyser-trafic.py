@@ -24,9 +24,10 @@ def tshark(filtre, *champs):
 
 
 evts = []
-for l in open(CHRONO):
-    t, nom = l.split(maxsplit=1)
-    evts.append((int(t), nom.strip()))
+with open(CHRONO) as f_chrono:
+    for l in f_chrono:
+        t, nom = l.split(maxsplit=1)
+        evts.append((int(t), nom.strip()))
 
 
 def phase(t):
@@ -70,7 +71,7 @@ for _, nom in evts:
     c = sorted(par_phase.get(nom, ()))
     print(f"| {nom} | {'<br>'.join(c) if c else 'aucune'} |")
     # Au démarrage, seuls sont permis : l'heure (NTP, UDP 123) et le DNS chiffré qu'elle utilise (TCP 853)
-    c_hors = [x for x in c if not (x.endswith(":123") or x.endswith(":853"))]
+    c_hors = [x for x in c if not (x.endswith((":123", ":853")))]
     if nom in ("demarrage", "bureau") and c_hors:
         ech.append(f"le système contacte Internet sans qu'on lance d'appli ({nom}) : {', '.join(c_hors)}")
     if nom in SANS_RESEAU and c:

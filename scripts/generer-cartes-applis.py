@@ -4,6 +4,7 @@
 Usage : python3 generer-cartes-applis.py <dossier> <police normale> <police grasse>
 """
 import sys
+
 from PIL import Image, ImageDraw, ImageFont
 
 FOND, TEXTE, DOUX, TRAIT = (245, 235, 218), (22, 20, 15), (150, 141, 126), (217, 203, 178)
