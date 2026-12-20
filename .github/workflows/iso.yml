@@ -16,22 +16,30 @@ permissions:
 
 concurrency:
   group: iso-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   dco:
     name: DCO (Signed-off-by)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
+      - name: Durcir le runner (audit des connexions sortantes)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
       - name: Chaque commit doit être signé (git commit -s)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           manquants=0
-          for c in $(git rev-list ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}); do
+          for c in $(git rev-list "$BASE_SHA".."$HEAD_SHA"); do
             if ! git log -1 --format=%B "$c" | grep -q '^Signed-off-by: '; then
               echo "::error::Commit $c sans Signed-off-by"; manquants=1
             fi
@@ -41,7 +49,12 @@ jobs:
   verifs:
     name: Vérifications (shellcheck)
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
+      - name: Durcir le runner (audit des connexions sortantes)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -61,6 +74,10 @@ jobs:
         # installation : live + installeur (choix des applis) ; live : clé USB avec persistance
         edition: [installation, live]
     steps:
+      - name: Durcir le runner (audit des connexions sortantes)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -71,7 +88,9 @@ jobs:
           sudo docker image prune -af >/dev/null
           df -h /
       - name: Construire l'ISO (conteneur Debian trixie)
-        run: EDITION=${{ matrix.edition }} sh build.sh
+        env:
+          EDITION: ${{ matrix.edition }}
+        run: sh build.sh
       - name: Vérifier les empreintes
         run: cd sortie && sha256sum -c SHA256SUMS && ls -lh
       - name: Test réel dans une VM (démarrage, chaque appli, trafic réseau)
