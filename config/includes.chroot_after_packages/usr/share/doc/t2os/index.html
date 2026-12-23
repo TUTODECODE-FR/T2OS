@@ -56,7 +56,7 @@
   <img src="/usr/share/icons/hicolor/256x256/apps/t2os.png" alt="">
   <div>
     <h1>T2OS</h1>
-    <p class="sous">Documentation hors ligne — réseaux, Linux et cybersécurité</p>
+    <p class="sous">Documentation hors ligne : réseaux, Linux et cybersécurité</p>
   </div>
 </header>
 
@@ -118,7 +118,7 @@ qemu-img create -f qcow2 disque.qcow2 20G # disque virtuel</pre>
 <h2 id="vieprivee">Vie privée</h2>
 <ul>
   <li>Aucune télémétrie, aucun rapport de plantage, aucun test de connectivité vers un serveur tiers.</li>
-  <li>Pas de synchronisation automatique de l'heure (pour l'activer : <code>sudo systemctl unmask --now systemd-timesyncd</code>).</li>
+  <li>L'heure est synchronisée par systemd-timesyncd, comme sur tout Debian ; c'est, avec sa requête DNS chiffrée, la seule connexion au démarrage.</li>
   <li>Firefox : télémétrie, études et contenus sponsorisés désactivés.</li>
 </ul>
 </main>

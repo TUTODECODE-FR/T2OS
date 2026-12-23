@@ -1,5 +1,5 @@
 #!/bin/sh
-# t2os-diag — diagnostic réseau en une commande, avec rapport Markdown.
+# t2os-diag : diagnostic réseau en une commande, avec rapport Markdown.
 #   t2os-diag                  diagnostic complet, rapport dans ~/Documents
 #   t2os-diag --hors-ligne     sans aucun test vers Internet
 #   t2os-diag --sortie F.md    choisir le fichier du rapport
@@ -39,8 +39,8 @@ BILAN_OK=0
 BILAN_KO=0
 
 ecran() { printf "%b %s\n" "$1" "$2"; }
-ok() { ecran "$OK" "$1"; BILAN_OK=$((BILAN_OK + 1)); echo "- ✅ $1" >> "$SORTIE"; }
-ko() { ecran "$KO" "$1"; BILAN_KO=$((BILAN_KO + 1)); echo "- ❌ $1" >> "$SORTIE"; }
+ok() { ecran "$OK" "$1"; BILAN_OK=$((BILAN_OK + 1)); echo "- [OK] $1" >> "$SORTIE"; }
+ko() { ecran "$KO" "$1"; BILAN_KO=$((BILAN_KO + 1)); echo "- [ÉCHEC] $1" >> "$SORTIE"; }
 section() { printf "\n\033[1m%s\033[0m\n" "$1"; printf '\n## %s\n\n' "$1" >> "$SORTIE"; }
 bloc() { # titre commande...
 	t=$1; shift
@@ -49,11 +49,11 @@ bloc() { # titre commande...
 
 mkdir -p "$(dirname "$SORTIE")"
 {
-	echo "# Diagnostic réseau — $(hostname)"
+	echo "# Diagnostic réseau : $(hostname)"
 	echo
 	echo "- Date : $(date '+%d/%m/%Y %H:%M:%S')"
 	# shellcheck disable=SC1091
-	echo "- Système : $(. /etc/os-release && echo "$PRETTY_NAME") — noyau $(uname -r)"
+	echo "- Système : $(. /etc/os-release && echo "$PRETTY_NAME"), noyau $(uname -r)"
 	echo "- Mode : $($HORS_LIGNE && echo 'hors ligne (aucun test Internet)' || echo 'complet')"
 } > "$SORTIE"
 

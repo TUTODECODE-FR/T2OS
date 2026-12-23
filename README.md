@@ -47,9 +47,9 @@ bannière fastfetch (logo ASCII) et prompt maison. Fonds d'écran dessinés par 
 
 ### Session live
 
-Comme Kali, deux usages :
+Deux usages :
 
-- **Session live prête à l'emploi** : utilisateur `t2os`, mot de passe `t2os` (droits `sudo`), membre des groupes
+- **Session live** : utilisateur `t2os`, mot de passe `t2os` (droits `sudo`), membre des groupes
   `wireshark`, `libvirt`, `kvm`.
 - **Installation personnalisée** (Calamares) : on choisit son nom d'utilisateur et son mot de passe ; les applis
   TUTODECODE et les outils de lab sont installés tels quels.
@@ -156,7 +156,7 @@ redémarrages.
 
 ## Faiblesses connues
 
-Honnêtement, ce que T2OS **ne protège pas** :
+Ce que T2OS **ne protège pas** :
 - **L'adresse IP avec Firefox.** Un site voit ton IP, et ton fournisseur d'accès peut dire qui tu es. Pour
   cacher l'IP : Tor Browser (ou un VPN, en lui faisant confiance).
 - **Les comptes et les habitudes.** Se connecter une fois à un compte personnel, écrire de la même façon,
