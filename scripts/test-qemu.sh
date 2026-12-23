@@ -191,6 +191,10 @@ if $CAPTURE; then
 		sleep 2
 		taper "sync"
 		sleep 2
+		# Preuve du 2e démarrage : la persistance doit être montée sous /run/live/persistence
+		taper "clear && findmnt -t overlay,ext4 && ls -l persistance-ok"
+		sleep 5
+		mon "screendump sortie/capture-persistance-2e-demarrage.ppm"
 		taper "sudo reboot"
 		deverrouiller
 		# 3e démarrage : le fichier doit être là
@@ -201,7 +205,7 @@ if $CAPTURE; then
 		# Preuve lisible dans le trafic : connexion vers l'hôte QEMU (port 9999) seulement si le fichier est là
 		taper "test -f persistance-ok && nc -z -w2 10.0.2.2 9999"
 		sleep 5
-		taper "lsblk -o name,type,label,fstype"
+		taper "findmnt -t overlay,ext4 && uptime -p"
 		sleep 5
 		mon "screendump sortie/capture-persistance.ppm"
 	fi
