@@ -65,13 +65,15 @@ if $CAPTURE; then
 		s=$1
 		while [ -n "$s" ]; do
 			c=${s%"${s#?}"}; s=${s#?}
+			maj=
+			case $c in [A-Z]) maj=shift-; c=$(printf %s "$c" | tr '[:upper:]' '[:lower:]') ;; esac
 			case $c in
 				a) k=q ;; q) k=a ;; z) k=w ;; w) k=z ;; m) k=semicolon ;;
 				' ') k=spc ;; -) k=6 ;; '&') k=1 ;; .) k=shift-comma ;; ,) k=m ;;
 				[0-9]) k=shift-$c ;;
 				*) k=$c ;;
 			esac
-			mon "sendkey $k"
+			mon "sendkey $maj$k"
 		done
 	}
 	taper() { touches "$1"; mon "sendkey ret"; }
@@ -168,16 +170,19 @@ if $CAPTURE; then
 		sleep 8
 		mon "screendump sortie/capture-persistance-demande.ppm"
 		mon "sendkey ret"
-		sleep 8
+		# Chaque fenêtre zenity met plus de 8 s à s'ouvrir dans la VM chargée : une saisie trop tôt
+		# part dans le terminal et la partition n'est créée que plus tard, sans redémarrage.
+		sleep 25
 		# Phrase de passe (deux fenêtres) puis création de la partition chiffrée
 		taper "$PHRASE"
-		sleep 4
+		sleep 15
 		taper "$PHRASE"
-		sleep 40
+		sleep 60
 		mon "screendump sortie/capture-persistance-chiffree.ppm"
 		mon "sendkey ret"
-		sleep 3
-		taper "sudo reboot"
+		sleep 5
+		# Redémarrage seulement si la partition existe : sinon le test échoue au lieu d'avancer à tort
+		taper "blkid -L T2OS-donnees && sudo reboot"
 		deverrouiller
 		# 2e démarrage : la persistance est active, on y écrit un fichier témoin
 		mon "sendkey ctrl-alt-t"
