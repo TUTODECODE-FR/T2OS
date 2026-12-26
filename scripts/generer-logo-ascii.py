@@ -7,7 +7,6 @@ Reprend la géométrie de assets/logo.png : hexagone pointe en haut, six nœuds
 cercle et deux arcs. Couleurs fastfetch : $1 = hexagone (ambre), $2 = disque (crème).
 Les traits obliques sont tracés avec  _ . - ' ` selon leur hauteur dans la case.
 """
-import math
 import sys
 
 L, H = 41, 21                       # colonnes, lignes
@@ -27,8 +26,6 @@ def oblique(x0, y0, x1, y1, coul):
         y = y0 + t * (y1 - y0)
         ligne, frac = int(y), y - int(y)
         c = "'" if frac < 0.25 else "-" if frac < 0.6 else "." if frac < 0.85 else "_"
-        if c == "_":
-            ligne, c = ligne, "_"
         poser(x, ligne, c, coul)
 
 
