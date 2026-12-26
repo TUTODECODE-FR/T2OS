@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://tutodecode.org"><img src="https://raw.githubusercontent.com/TUTODECODE-FR/T2OS/main/assets/logo.png" width="112" height="112" alt="T2OS"></a>
+<a href="https://tutodecode.org"><img src="docs/images/banniere.jpg" width="100%" alt="T2OS : Le lab TUTODECODE sur clé USB"></a>
 
 <h1>TUTODECODE / T2OS</h1>
 
