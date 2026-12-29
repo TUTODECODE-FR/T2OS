@@ -100,7 +100,9 @@ if $CAPTURE; then
 		mon "sendkey ctrl-alt-t"
 		sleep 15
 		evt "$app"
-		taper "$app"
+		# Fermeture par timeout (tue tout le groupe : bac à sable, demandes de permission) au lieu
+		# d'alt-f4, qui dépend du focus : une fenêtre restée ouverte captait ensuite les saisies
+		taper "timeout $((6 * $# + ${DELAI_APPLI:-45} + 10)) $app"
 		n=0
 		for k in "$@"; do
 			sleep 6
@@ -110,8 +112,7 @@ if $CAPTURE; then
 		done
 		sleep "${DELAI_APPLI:-45}"
 		mon "screendump sortie/capture-$app.ppm"
-		mon "sendkey alt-f4"
-		sleep 5
+		sleep 15
 		mon "sendkey ctrl-d"
 		sleep 3
 	done
@@ -182,7 +183,7 @@ if $CAPTURE; then
 		mon "sendkey ret"
 		sleep 5
 		# Redémarrage seulement si la partition existe : sinon le test échoue au lieu d'avancer à tort
-		taper "blkid -L T2OS-donnees && sudo reboot"
+		taper "sudo blkid -L T2OS-donnees && sudo reboot"
 		deverrouiller
 		# 2e démarrage : la persistance est active, on y écrit un fichier témoin
 		mon "sendkey ctrl-alt-t"
