@@ -65,13 +65,15 @@ if $CAPTURE; then
 		s=$1
 		while [ -n "$s" ]; do
 			c=${s%"${s#?}"}; s=${s#?}
+			maj=
+			case $c in [A-Z]) maj=shift-; c=$(printf %s "$c" | tr '[:upper:]' '[:lower:]') ;; esac
 			case $c in
 				a) k=q ;; q) k=a ;; z) k=w ;; w) k=z ;; m) k=semicolon ;;
 				' ') k=spc ;; -) k=6 ;; '&') k=1 ;; .) k=shift-comma ;; ,) k=m ;;
 				[0-9]) k=shift-$c ;;
 				*) k=$c ;;
 			esac
-			mon "sendkey $k"
+			mon "sendkey $maj$k"
 		done
 	}
 	taper() { touches "$1"; mon "sendkey ret"; }
@@ -98,7 +100,9 @@ if $CAPTURE; then
 		mon "sendkey ctrl-alt-t"
 		sleep 15
 		evt "$app"
-		taper "$app"
+		# Fermeture par timeout (tue tout le groupe : bac à sable, demandes de permission) au lieu
+		# d'alt-f4, qui dépend du focus : une fenêtre restée ouverte captait ensuite les saisies
+		taper "timeout $((6 * $# + ${DELAI_APPLI:-45} + 10)) $app"
 		n=0
 		for k in "$@"; do
 			sleep 6
@@ -108,8 +112,7 @@ if $CAPTURE; then
 		done
 		sleep "${DELAI_APPLI:-45}"
 		mon "screendump sortie/capture-$app.ppm"
-		mon "sendkey alt-f4"
-		sleep 5
+		sleep 15
 		mon "sendkey ctrl-d"
 		sleep 3
 	done
@@ -168,16 +171,19 @@ if $CAPTURE; then
 		sleep 8
 		mon "screendump sortie/capture-persistance-demande.ppm"
 		mon "sendkey ret"
-		sleep 8
+		# Chaque fenêtre zenity met plus de 8 s à s'ouvrir dans la VM chargée : une saisie trop tôt
+		# part dans le terminal et la partition n'est créée que plus tard, sans redémarrage.
+		sleep 25
 		# Phrase de passe (deux fenêtres) puis création de la partition chiffrée
 		taper "$PHRASE"
-		sleep 4
+		sleep 15
 		taper "$PHRASE"
-		sleep 40
+		sleep 60
 		mon "screendump sortie/capture-persistance-chiffree.ppm"
 		mon "sendkey ret"
-		sleep 3
-		taper "sudo reboot"
+		sleep 5
+		# Redémarrage seulement si la partition existe : sinon le test échoue au lieu d'avancer à tort
+		taper "sudo blkid -L T2OS-donnees && sudo reboot"
 		deverrouiller
 		# 2e démarrage : la persistance est active, on y écrit un fichier témoin
 		mon "sendkey ctrl-alt-t"
@@ -186,6 +192,10 @@ if $CAPTURE; then
 		sleep 2
 		taper "sync"
 		sleep 2
+		# Preuve du 2e démarrage : la persistance doit être montée sous /run/live/persistence
+		taper "clear && findmnt -t overlay,ext4 && ls -l persistance-ok"
+		sleep 5
+		mon "screendump sortie/capture-persistance-2e-demarrage.ppm"
 		taper "sudo reboot"
 		deverrouiller
 		# 3e démarrage : le fichier doit être là
@@ -196,7 +206,7 @@ if $CAPTURE; then
 		# Preuve lisible dans le trafic : connexion vers l'hôte QEMU (port 9999) seulement si le fichier est là
 		taper "test -f persistance-ok && nc -z -w2 10.0.2.2 9999"
 		sleep 5
-		taper "lsblk -o name,type,label,fstype"
+		taper "findmnt -t overlay,ext4 && uptime -p"
 		sleep 5
 		mon "screendump sortie/capture-persistance.ppm"
 	fi
