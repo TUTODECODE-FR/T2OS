@@ -37,7 +37,7 @@ def degrade(w, h, haut, bas, centre=None):
     for y in range(h):
         t = y / (h - 1)
         base = [haut[i] + (bas[i] - haut[i]) * t for i in range(3)]
-        for x in range(0, w):
+        for x in range(w):
             d = min(1.0, math.hypot(x - cx, y - cy) / rmax)
             v = 1.0 - 0.55 * d * d
             px[x, y] = tuple(int(c * v) for c in base)
