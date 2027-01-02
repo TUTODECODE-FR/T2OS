@@ -1,0 +1,34 @@
+#!/bin/sh
+# Résumé d'une ligne du profil TUTODECODE partagé (série/XP), commun à T2DECODE,
+# T2C Phantom et TDC Studio. Le fichier vit sur la clé persistée : la progression
+# suit l'élève d'un poste à l'autre. Lecture seule, tolérante : jamais d'erreur.
+# Utilisé par la bannière fastfetch (voir /etc/xdg/fastfetch/config.jsonc).
+set -u
+
+f="${TUTODECODE_PROFILE:-${XDG_DATA_HOME:-$HOME/.local/share}/tutodecode/profile.json}"
+
+# Pas encore de profil : une invitation, pas une ligne vide.
+if [ ! -r "$f" ]; then
+	printf 'parcours à démarrer — ouvre T2DECODE et lance une série\n'
+	exit 0
+fi
+
+# JSON indenté écrit par le socle (clé "xp": N, "streakDays": N, "displayName": "…").
+num() { sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\([0-9]\{1,\}\).*/\1/p" "$f" | head -1; }
+str() { sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$f" | head -1; }
+
+xp=$(num xp)
+serie=$(num streakDays)
+nom=$(str displayName)
+
+# Fichier illisible/incomplet : même invitation.
+if [ -z "$xp" ]; then
+	printf 'parcours à démarrer — ouvre T2DECODE et lance une série\n'
+	exit 0
+fi
+
+out="${nom:-Invité} · ${xp} XP"
+if [ "${serie:-0}" -gt 0 ] 2>/dev/null; then
+	out="$out · 🔥 ${serie} j"
+fi
+printf '%s\n' "$out"

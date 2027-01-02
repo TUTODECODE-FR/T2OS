@@ -1,0 +1,7 @@
+# Session graphique (lightdm lance /etc/X11/Xsession, qui source ce dossier).
+# Même variable que /etc/profile.d/tutodecode-profil.sh, pour que les applis
+# ouvertes depuis le menu du bureau — et pas seulement depuis un terminal de
+# connexion — résolvent le même profil partagé sur la clé persistée.
+if [ -z "${TUTODECODE_PROFILE:-}" ]; then
+	export TUTODECODE_PROFILE="${XDG_DATA_HOME:-$HOME/.local/share}/tutodecode/profile.json"
+fi
